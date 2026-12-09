@@ -2,7 +2,7 @@ name: desktop-m1
 on:
   pull_request:
   push:
-    branches: [main, m5-snapshot-verification]
+    branches: [main]
 permissions:
   contents: read
 jobs:

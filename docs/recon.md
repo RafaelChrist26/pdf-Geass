@@ -68,16 +68,18 @@ Linux: model LSTM lokal, 144 dpi. Halaman dengan teks asli dilewati. Fixture Ing
 
 [CI Ubuntu/Windows pada 65d0f9e](https://github.com/RafaelChrist26/immergreen-pdf/actions/runs/48318257283): pada fixture dua halaman, RGB yang diekstrak sama persis dengan raster final, termasuk seluruh piksel mask dan tepinya. PDF.js dan Poppler tidak menemukan teks; lampiran, Info/XMP, dan revisi lama tidak ikut ke salinan redaksi. Pada fixture sanitasi terpisah, teks serta lampiran **tetap ada**. Enkripsi menghasilkan ciphertext baru untuk dua salinan; Poppler melaporkan AES-256. Ini hasil fixture, bukan sertifikasi semua PDF.
 
-## M5 — bukti lokal, bukan penerimaan lintas OS
+## M5 — verifikasi snapshot publik
 
-| Fitur | Bukti pada CachyOS x86-64 | Batas |
+Head `3a387e2`, turunan dari satu commit snapshot `35007dc`: [GUI Ubuntu 24.04](https://github.com/RafaelChrist26/pdf-Geass/actions/runs/48369985678/job/148539256201), [GUI Windows x64](https://github.com/RafaelChrist26/pdf-Geass/actions/runs/48369985678/job/148539255654) dan [writer kedua OS](https://github.com/RafaelChrist26/pdf-Geass/actions/runs/48369985390) lulus. Kedua GUI menguji import, png, text, archive, compare-same/changed, batch dan prefs. Preflight memvalidasi **keluaran kontrol**, bukan semua file. Tes instalasi NSIS mengonfirmasi tidak ada OCR Windows. Benchmark korpus nyata di bawah dilakukan lokal, bukan di runner CI.
+
+| Fitur | Bukti pada fixture / korpus | Batas |
 |---|---|---|
 | Kompresi salinan | Empat dari lima dokumen nyata mengecil; kandidat Word tidak diterbitkan. Pembaca independen dan kontrol field/font/anotasi: [ukuran dan metode](benchmarks/m5-linux.md). | Tidak menjanjikan pengurangan ukuran. |
 | Impor PNG / ekspor PNG | GUI mengomposit piksel transparan ke putih; PDF.js memeriksa ukuran halaman, Poppler mengekstrak RGB. PNG halaman diuji terhadap RGB PDFium. | PNG statis 8-bit, gray/RGB ± alpha, bukan palette/tRNS/ICC; impor dan ekspor halaman 144 dpi. |
 | Teks | Salinan GUI UTF-8 berisi aksen; protokol membedakan halaman scan tanpa karakter. | Teks native, bukan OCR atau ekspor layout. |
 | Kandidat PDF/A-1b | Salinan raster GUI tiga halaman lulus Apache PDFBox Preflight 3.0.6; tanpa teks native. | File lain tidak divalidasi otomatis; informasi interaktif hilang. |
 | Compare / batch | GUI melapor identik untuk raster identik dan halaman 1 untuk perubahan kontrol; batch campuran satu sukses, dua gagal. | Compare visual 144 dpi; batch kompresi saja, maksimal 16 input, tanpa overwrite. |
-| Preferensi | Di GUI: label ID/EN, tema gelap, pin ekspor teks, shortcut Ctrl+Alt+7 menghasilkan file UTF-8, reset. Tes model menolak shortcut ganda dan memulihkan profil tak valid. | Registry enam utilitas lokal. Tidak semua pesan backend terlokalisasi. Persistensi **sebagian**: pada CachyOS dua proses GUI baru dengan profil terisolasi yang sama mempertahankan bahasa, tema, pin dan shortcut; belum diuji lintas sesi Windows. WCAG **sebagian**: kontras teks tombol Preferences terukur 9,98:1 (terang) dan 9,13:1 (gelap); bukan audit semua layar/kriteria AA. |
+| Preferensi | Di GUI: label ID/EN, tema gelap, pin ekspor teks, shortcut Ctrl+Alt+7 menghasilkan file UTF-8, reset. Tes model menolak shortcut ganda dan memulihkan profil tak valid. | Registry enam utilitas lokal. Tidak semua pesan backend terlokalisasi. Persistensi **sebagian**: pada CachyOS dan Ubuntu 24.04 dua proses GUI baru dengan profil terisolasi yang sama mempertahankan bahasa, tema, pin dan shortcut; belum diuji lintas sesi Windows. WCAG **sebagian**: kontras teks tombol Preferences terukur 9,98:1 (terang) dan 9,13:1 (gelap); bukan audit semua layar/kriteria AA. |
 
 ## Gerbang berikutnya
 
