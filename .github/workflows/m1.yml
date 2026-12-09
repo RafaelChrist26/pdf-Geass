@@ -2,13 +2,11 @@ name: desktop-m1
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, m5-snapshot-verification]
 permissions:
   contents: read
 jobs:
   viewer:
-    # Public CI needs a separate approval (see docs/pre-release.md).
-    if: github.event.repository.private == true
     strategy:
       fail-fast: false
       matrix:

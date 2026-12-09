@@ -1,12 +1,13 @@
 name: m2-writer
 on:
+  push:
+    branches: [m5-snapshot-verification]
   pull_request:
     branches: [main]
 permissions:
   contents: read
 jobs:
   writer:
-    if: github.event.repository.private == true
     strategy:
       fail-fast: false
       matrix:

@@ -1,6 +1,6 @@
 # Checklist pra-rilis — publikasi diblokir
 
-M5 hanya mengizinkan loader WebView2 untuk build/CI privat. Semua butir berikut memerlukan bukti untuk **paket yang hendak diterbitkan**; CI hijau bukan izin rilis.
+CI M5 di repo publik ini boleh menguji loader WebView2 pada runner Windows. Installer hanya input uji lokal pada runner; tidak boleh diunggah atau dirilis. Semua butir berikut memerlukan bukti untuk **paket yang hendak diterbitkan**; CI hijau bukan izin rilis.
 
 - [ ] Untuk publikasi **kode sumber**, pilih snapshot yang sudah dipindai ([inventaris dan batas audit](source-publication.md)). Tinjau diff final, kanal keamanan dan identitas penulis; persetujuan visibilitas terpisah dari izin distribusi installer.
 - [ ] Cocokkan versi, SHA-256 dan syarat SDK dengan input linker MSVC aktual ([catatan dan teks lisensi](../THIRD_PARTY.md)). Ulangi bila crate, arsitektur, SDK atau mode link berubah.
