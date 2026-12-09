@@ -1,6 +1,6 @@
 # Immergreen PDF
 
-**Pra-rilis — tidak ada installer resmi.** Repo `pdf-Geass` berisi kode sumber Immergreen PDF, viewer/editor PDF desktop lokal. M5 sudah ada di snapshot, tetapi belum diterima melalui CI Ubuntu dan Windows di repo ini. Catatan milestone dan tautan CI lama merujuk ke arsip privat, bukan hasil CI repo ini.
+**Pra-rilis — tidak ada installer resmi.** Repo `pdf-Geass` berisi kode sumber Immergreen PDF, viewer/editor PDF desktop lokal. [Verifikasi M5 dan batas fitur](docs/recon.md#m5--verifikasi-snapshot-publik) mencatat hasil CI Ubuntu dan Windows di repo ini. Tautan historis M1–M4 merujuk ke arsip privat.
 
 OCR tersedia hanya di Linux x86-64. **OCR Windows, tanda tangan PAdES, dan simpan in-place (M2.1) belum tersedia.** Gunakan **Save Annotated Copy** untuk menyimpan ke nama baru. Distribusi installer tetap diblokir sampai audit lisensi transitif dan isi paket terpasang selesai, serta ada persetujuan eksplisit.
 
