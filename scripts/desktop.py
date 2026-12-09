@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory() as d:
             if bench or save_trial:samples.append(pss(p.pid))
             time.sleep(.025 if save_trial else .1)
         p.wait(timeout=10)
-        result=json.loads(report.read_text())
+        result=json.loads(report.read_text(encoding='utf-8'))
         if 'error' in result:raise RuntimeError(result['error'])
         if fixture.read_bytes()!=data:raise RuntimeError('source modified')
         if util in ('profile-write','profile-read'):
@@ -91,7 +91,7 @@ with tempfile.TemporaryDirectory() as d:
                 assert checksrc==[hashlib.sha256(p.read_bytes()).digest() for p in paths]
                 assert (folder/'existing.compressed.pdf').read_bytes()==b'keep'
                 assert (folder/'one.compressed.pdf').is_file() and not (folder/'broken.compressed.pdf').exists()
-                assert result['message'].count('OK — ')==1 and result['message'].count('Gagal — ')==2
+                assert result['message'].count('OK — ')==1 and result['message'].count('Gagal — ')==2, ascii(result['message'])
                 from test_compress import fidelity
                 fidelity(paths[0].read_bytes(),(folder/'one.compressed.pdf').read_bytes())
             elif util.startswith('compare'):
