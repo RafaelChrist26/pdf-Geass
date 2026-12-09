@@ -1,0 +1,258 @@
+{
+  "machine": "x86_64",
+  "os": "CachyOS",
+  "kernel": "6.18.60-2-cachyos-lts",
+  "cpu": "AMD Ryzen 3 2200G with Radeon Vega Graphics",
+  "commit": "cc7f19f8c147ca46b09e5f92e017e42d8927b46c",
+  "binary_sha256": "c62e6d0ee32aec2f32e2ce821f40b70e0d289395312a19048090e0633666104b",
+  "runs": {
+    "pages": [
+      {
+        "ms": 65,
+        "pss_kib": 307989,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 92,
+        "pss_kib": 312459,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 58,
+        "pss_kib": 319715,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 51,
+        "pss_kib": 331531,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 65,
+        "pss_kib": 335516,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 48,
+        "pss_kib": 343760,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 50,
+        "pss_kib": 341023,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 20,
+        "pss_kib": 356621,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 33,
+        "pss_kib": 339549,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 54,
+        "pss_kib": 335999,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      }
+    ],
+    "forms": [
+      {
+        "ms": 33,
+        "pss_kib": 337091,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 41,
+        "pss_kib": 341583,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 34,
+        "pss_kib": 344381,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 69,
+        "pss_kib": 338682,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 78,
+        "pss_kib": 340936,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 120,
+        "pss_kib": 337582,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 29,
+        "pss_kib": 342523,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 30,
+        "pss_kib": 355139,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 29,
+        "pss_kib": 339090,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 51,
+        "pss_kib": 345397,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      }
+    ],
+    "merge": [
+      {
+        "ms": 33,
+        "pss_kib": 340593,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 32,
+        "pss_kib": 342340,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 36,
+        "pss_kib": 342396,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 30,
+        "pss_kib": 338306,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 48,
+        "pss_kib": 337052,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 21,
+        "pss_kib": 335973,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 22,
+        "pss_kib": 340243,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 34,
+        "pss_kib": 338130,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 24,
+        "pss_kib": 337955,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 43,
+        "pss_kib": 342471,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      }
+    ],
+    "split": [
+      {
+        "ms": 57,
+        "pss_kib": 344158,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 32,
+        "pss_kib": 337948,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 68,
+        "pss_kib": 338368,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 44,
+        "pss_kib": 338282,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 50,
+        "pss_kib": 341555,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 49,
+        "pss_kib": 345780,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 37,
+        "pss_kib": 337484,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 32,
+        "pss_kib": 349321,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 30,
+        "pss_kib": 347537,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      },
+      {
+        "ms": 55,
+        "pss_kib": 340198,
+        "fixture_bytes": 48491,
+        "dpr": 1
+      }
+    ]
+  }
+}

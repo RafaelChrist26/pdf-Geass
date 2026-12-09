@@ -1,0 +1,8 @@
+node_modules/
+dist/
+target/
+.cache/
+src-tauri/runtime/
+__pycache__/
+src-tauri/gen/
+src-tauri/annotation-writer/assets/Roboto-Regular.ttf

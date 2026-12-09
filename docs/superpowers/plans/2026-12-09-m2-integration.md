@@ -1,0 +1,5 @@
+# M2 dan M2.1 — integrasi setelah G2
+
+Pertahankan branch M2/PR #2 dan tes G2. Urutan: (1) FreeText dengan subset font, ToUnicode dan penolakan glyph; (2) model anotasi di ruang halaman, seleksi glyph, pen/shape/note di halaman rotated dan riwayat per dokumen; (3) worker writer menghasilkan satu revisi, broker memeriksa prefix, struktur, reopen, lalu publikasi nama baru no-clobber; (4) perjalanan GUI asli, CI Ubuntu/Windows, benchmark save/PSS berlabel; (5) hanya sesudah bukti copy, M2.1 in-place dengan pemeriksaan konflik dan transaksi sesuai platform. Uji sumber rusak, terkunci, sertifikasi, invalidasi undo/redo, tujuan identik/sudah ada, I/O parsial. Reader eksternal harus memeriksa isi teks “Halo, ini teks é ñ”, subset, dan raster.
+
+Jangan menambah status lulus matriks sebelum CI. CI boleh membuat paket untuk uji lokal pada runner, tetapi tidak boleh mengunggah installer/merilisnya. Branch M3 dari main setelah merge M2/M2.1, demikian pula M4 dan M5. Masing-masing memerlukan rencana/tes sebelum kode, bukti PR dan benchmark tersendiri. Audit akhir mencakup file aktual instalasi Windows serta dependensi transitif dua OS.

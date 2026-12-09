@@ -1,0 +1,48 @@
+name: m2-writer
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  writer:
+    if: github.event.repository.private == true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: rustup update stable && rustup default stable
+      - run: python scripts/prepare_font.py
+      - run: cargo test --manifest-path src-tauri/Cargo.toml -p ig-annotation-writer --locked
+      - run: cargo build --manifest-path src-tauri/Cargo.toml -p ig-annotation-writer --example g2 --bin ig-write --bin ig-pages --bin ig-media --locked
+      - run: npm ci --prefix tests/m2 --ignore-scripts --no-audit --no-fund
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpoppler-private-dev poppler-utils
+          mkdir -p .cache/m2
+          c++ -std=c++20 tests/m2/g2/read.cpp $(pkg-config --cflags --libs poppler) -o .cache/m2/g2-read
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-poppler mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          mkdir -p .cache/m2
+          c++ -std=c++20 tests/m2/g2/read.cpp $(pkg-config --cflags --libs poppler) -o .cache/m2/g2-read.exe
+          cygpath -w /ucrt64/bin >> "$(cygpath -u "$GITHUB_PATH")"
+      - run: python -m unittest discover -s tests/m3 -v
+      - run: python -m unittest discover -s tests/m5 -v
+      - run: pdftoppm -v
+      - name: Verify prefix, subtype geometry, normal appearance and both rasters
+        run: python -m unittest discover -s tests/m2/g2 -p 'test_*.py' -v

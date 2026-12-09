@@ -1,0 +1,32 @@
+[
+  [
+    "scan",
+    "turing.pdf",
+    "https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf",
+    "a126650c315e998ba96ea8248a60bde0afe60fec3e810acfc2b6c70d3b0e9f36"
+  ],
+  [
+    "brosur bergambar",
+    "irs-brochure.pdf",
+    "https://www.irs.gov/pub/irs-pdf/p4224.pdf",
+    "545bd46910a31cdc82596daa3608fec71a28a5e39a506735fb9dc80100090133"
+  ],
+  [
+    "publikasi teks",
+    "rights.pdf",
+    "https://www.irs.gov/pub/irs-pdf/p1.pdf",
+    "b76c98a904265a8a25b0fd1a6cfebfe03dd29c1da4c661f2808515ae01c440ac"
+  ],
+  [
+    "Microsoft Word 2016",
+    "calendar.pdf",
+    "https://www.supremecourt.gov/oral_arguments/argument_calendars/MonthlyArgumentCalJanuary2025.pdf",
+    "2a2607985561779328fbc6626291fc52f0d25575d6573411b5a8caf91179d651"
+  ],
+  [
+    "LibreOffice Writer",
+    "wavpack.pdf",
+    "https://www.wavpack.com/WavPack5FileFormat.pdf",
+    "cca5d7f6a8433c75bb7b18bdbad10f55fd5a25ecb843cb7c8c5cc34bbb33a7f4"
+  ]
+]

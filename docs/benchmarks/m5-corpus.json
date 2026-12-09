@@ -1,0 +1,53 @@
+{
+  "os": "CachyOS",
+  "arch": "x86_64",
+  "kernel": "6.18.60-2-cachyos-lts",
+  "cpu": "AMD Ryzen 3 2200G with Radeon Vega Graphics",
+  "rows": [
+    {
+      "kind": "scan",
+      "file": "turing.pdf",
+      "sha256": "a126650c315e998ba96ea8248a60bde0afe60fec3e810acfc2b6c70d3b0e9f36",
+      "input": 2198146,
+      "published": 2156514,
+      "ratio": 0.9810604027212023,
+      "ms": 28.7
+    },
+    {
+      "kind": "brosur bergambar",
+      "file": "irs-brochure.pdf",
+      "sha256": "545bd46910a31cdc82596daa3608fec71a28a5e39a506735fb9dc80100090133",
+      "input": 378987,
+      "published": 357423,
+      "ratio": 0.9431009506922401,
+      "ms": 15.0
+    },
+    {
+      "kind": "publikasi teks",
+      "file": "rights.pdf",
+      "sha256": "b76c98a904265a8a25b0fd1a6cfebfe03dd29c1da4c661f2808515ae01c440ac",
+      "input": 324302,
+      "published": 198153,
+      "ratio": 0.6110138081171254,
+      "ms": 5.7
+    },
+    {
+      "kind": "Microsoft Word 2016",
+      "file": "calendar.pdf",
+      "sha256": "2a2607985561779328fbc6626291fc52f0d25575d6573411b5a8caf91179d651",
+      "input": 80003,
+      "published": null,
+      "ratio": null,
+      "ms": 6.0
+    },
+    {
+      "kind": "LibreOffice Writer",
+      "file": "wavpack.pdf",
+      "sha256": "cca5d7f6a8433c75bb7b18bdbad10f55fd5a25ecb843cb7c8c5cc34bbb33a7f4",
+      "input": 72142,
+      "published": 71634,
+      "ratio": 0.9929583321782041,
+      "ms": 3.2
+    }
+  ]
+}

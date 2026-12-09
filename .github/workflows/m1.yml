@@ -1,0 +1,97 @@
+name: desktop-m1
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  viewer:
+    # Public CI needs a separate approval (see docs/pre-release.md).
+    if: github.event.repository.private == true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: rustup update stable && rustup default stable
+      - run: npm ci --prefix tests/m2 --ignore-scripts --no-audit --no-fund
+      # Build from source before any MSYS2 test-reader packages enter PATH.
+      - run: python -m unittest discover -s tests/m4 -p test_ocr_audit.py -v
+      - if: runner.os == 'Linux'
+        run: python scripts/build-ocr.py
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-poppler mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          mkdir -p .cache/m2
+          c++ -std=c++20 tests/m2/g2/read.cpp $(pkg-config --cflags --libs poppler) -o .cache/m2/g2-read.exe
+          cygpath -w /ucrt64/bin >> "$(cygpath -u "$GITHUB_PATH")"
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev xvfb xauth dbus-x11 libpoppler-private-dev poppler-utils
+          mkdir -p .cache/m2
+          c++ -std=c++20 tests/m2/g2/read.cpp $(pkg-config --cflags --libs poppler) -o .cache/m2/g2-read
+          IG_INTEROP=1 ./scripts/test-m1.sh
+          export IG_RUNTIME="$PWD/src-tauri/runtime"
+          python3 -m unittest discover -s tests/m4 -v
+          profile=$(mktemp -d)
+          for phase in profile-write profile-read; do
+            XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" GDK_BACKEND=x11 xvfb-run -a python3 scripts/desktop.py --utility="$phase"
+          done
+          for op in import png text archive compare-same compare-changed batch prefs; do
+            IG_INTEROP=1 GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py --utility="$op" --save-trial
+          done
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python scripts/runtime.py
+          if ($LASTEXITCODE) { exit 1 }
+          npm ci
+          if ($LASTEXITCODE) { exit 1 }
+          python scripts/notices.py
+          if ($LASTEXITCODE) { exit 1 }
+          npm run tauri -- build --bundles nsis
+          if ($LASTEXITCODE) { exit 1 }
+          ./scripts/test-installed-windows.ps1
+          python tests/fixture.py '.cache/m1 fixture.pdf'
+          if ($LASTEXITCODE) { exit 1 }
+          cargo test --manifest-path src-tauri/Cargo.toml --release --locked
+          if ($LASTEXITCODE) { exit 1 }
+          cargo build --manifest-path src-tauri/Cargo.toml --release --locked --features 'tauri/custom-protocol,desktop-test'
+          if ($LASTEXITCODE) { exit 1 }
+          $app = Join-Path $env:RUNNER_TEMP 'ig-gui-e2e'
+          New-Item -ItemType Directory -Path $app
+          Copy-Item -Recurse $env:IG_RUNTIME (Join-Path $app 'runtime')
+          $env:IG_DESKTOP_BINARY = Join-Path $app 'immergreen-pdf.exe'
+          Copy-Item src-tauri/target/release/immergreen-pdf.exe $env:IG_DESKTOP_BINARY
+          $env:IG_INTEROP = '1'
+          python scripts/desktop.py
+          if ($LASTEXITCODE) { exit 1 }
+          python scripts/desktop.py --pages
+          if ($LASTEXITCODE) { exit 1 }
+          python scripts/desktop.py --forms
+          if ($LASTEXITCODE) { exit 1 }
+          python -m unittest discover -s tests/m4 -v
+          if ($LASTEXITCODE) { exit 1 }
+          foreach ($u in 'import','png','text','archive','compare-same','compare-changed','batch','prefs') {
+            python scripts/desktop.py "--utility=$u"
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          foreach ($op in '--split','--merge','--redact','--compress') {
+            python scripts/desktop.py $op
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      # Installers are local CI test inputs only. No release or artifact upload.

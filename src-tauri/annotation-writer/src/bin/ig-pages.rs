@@ -1,0 +1,41 @@
+use ig_annotation_writer::{
+    pages::{load, transform, Request},
+    Result,
+};
+use std::io::{Read, Write};
+
+fn work() -> Result<()> {
+    let mut stdin = std::io::stdin().lock();
+    let mut size = [0u8; 4];
+    stdin.read_exact(&mut size)?;
+    let size = u32::from_le_bytes(size) as usize;
+    if size > 256 * 1024 {
+        return Err("Permintaan terlalu besar".into());
+    }
+    let mut header = vec![0; size];
+    stdin.read_exact(&mut header)?;
+    let request: Request = serde_json::from_slice(&header)?;
+    if request.sizes.is_empty() || request.sizes.len() > 16 {
+        return Err("Jumlah dokumen tidak valid".into());
+    }
+    let mut total = 0usize;
+    let mut docs = vec![];
+    for &len in &request.sizes {
+        total = total.checked_add(len).ok_or("Ukuran tidak valid")?;
+        if total > 128 * 1024 * 1024 {
+            return Err("Input melampaui 128 MiB".into());
+        }
+        let mut bytes = vec![0; len];
+        stdin.read_exact(&mut bytes)?;
+        docs.push(load(&bytes)?)
+    }
+    let out = transform(&request, docs)?;
+    std::io::stdout().lock().write_all(&out)?;
+    Ok(())
+}
+fn main() {
+    if let Err(e) = work() {
+        eprintln!("{e}");
+        std::process::exit(1)
+    }
+}

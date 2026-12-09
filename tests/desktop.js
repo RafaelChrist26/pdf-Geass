@@ -1,0 +1,173 @@
+// Injected only by the desktop-test build, never loaded by the shipped UI.
+(async()=>{
+ const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+ const sleep=ms=>new Promise(ok=>setTimeout(ok,ms)), frame=()=>new Promise(ok=>requestAnimationFrame(ok));
+ const deadline=async(f,label)=>{const start=performance.now();while(!f()){
+   if(performance.now()-start>12000)throw Error(label+': '+document.body.innerText.slice(-300));await frame()
+ }};
+ const report=result=>window.__TAURI_INTERNALS__.invoke('test_report',{result});
+ const assert=(condition,label)=>{if(!condition)throw Error(label)};
+ const open=()=>q('header button').click();
+ const page=p=>q('[aria-label="Page '+p+'"]').click();
+ const ready=async(p,old)=>{await deadline(()=>{
+   const tiles=all('.paper canvas');
+   return tiles.length>0 && tiles.every(c=>c.dataset.ready && c.dataset.ready.split(':')[1]===String(p-1)
+    && (!old || c.dataset.ready.split(':')[0]!==old));
+ },'page '+p);await frame()};
+ const selectZoom=value=>{const s=q('select');s.value=value;s.dispatchEvent(new Event('change',{bubbles:true}))};
+ try{
+   await deadline(()=>q('header button'),'startup');
+   await sleep(500);
+   if(window.IG_UTILITY==='profile-write'||window.IG_UTILITY==='profile-read'){
+     const metric=element=>{
+       const style=getComputedStyle(element);
+       const lum=s=>{const rgb=s.match(/[\d.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};
+       const a=lum(style.color),b=lum(style.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)
+     };
+     const prefs=q('[data-id=prefs]'),ratio=metric(prefs);
+     assert(ratio>=4.5,'Preferences text contrast: '+ratio);
+     prefs.click();await frame();
+     if(window.IG_UTILITY==='profile-write'){
+       assert(q('[data-pref=theme]').value==='light','fresh profile required');
+       for(const [s,v] of [['[data-pref=theme]','dark'],['[data-pref=lang]','id'],['[data-shortcut=text]','7']]){
+         const el=q(s);el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));await frame()
+       }
+       q('[data-toggle=text]').click();await frame();q('[data-id=prefs-close]').click();await sleep(1200)
+     }else{
+       assert(prefs.textContent==='Preferensi'&&q('[data-pref=lang]').value==='id','restored language');
+       assert(document.documentElement.dataset.theme==='dark'&&q('[data-pin=text]')&&q('[data-shortcut=text]').value==='7','restored theme/pin/shortcut')
+     }
+     await report({profile:window.IG_UTILITY,ratio});return
+   }
+   const result={dpr:devicePixelRatio,open:[],miss:[],hit:[],zoom:[],pan:[],openedAt:Date.now()};
+   const start=performance.now();open();await ready(1);result.open.push(performance.now()-start);
+   if(navigator.userAgent.includes('Windows NT')){
+     assert(!q('[aria-label="Save Searchable Copy"]') && document.body.innerText.includes('OCR Windows: ditunda.'),'Windows OCR must not be available');
+     const err=await window.__TAURI_INTERNALS__.invoke('ocr_copy',{id:0,lang:'eng'}).then(()=>'',String);
+     assert(err.includes('OCR Windows: ditunda'),'direct command must fail before picker');
+   }
+   if(window.IG_UTILITY){
+     const op=window.IG_UTILITY;
+     const pick=async(el,val)=>{el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));await frame()};
+     if(op==='prefs'){
+       const dialog=()=>q('dialog[open]');q('[data-id=prefs]').click();
+       await pick(q('[data-pref=lang]'),'id');await deadline(()=>dialog().textContent.includes('Preferensi'),'Indonesian labels');
+       await pick(q('[data-pref=theme]'),'dark');await deadline(()=>document.documentElement.dataset.theme==='dark','dark palette');
+       q('[data-toggle=text]').click();await pick(q('[data-shortcut=text]'),'7');q('[data-id=prefs-close]').click();await frame();
+       assert(q('[data-pin=text]').textContent==='Ekspor teks','pinned localized command');
+       const t=performance.now();window.dispatchEvent(new KeyboardEvent('keydown',{key:'7',ctrlKey:true,altKey:true,bubbles:true}));
+       await deadline(()=>q('footer').textContent.endsWith('result.txt'),'custom shortcut');
+       q('[data-id=prefs]').click();await pick(q('[data-pref=lang]'),'en');await deadline(()=>dialog().textContent.includes('Restore defaults'),'English labels');
+       const stored=JSON.parse(localStorage.getItem('ig.preferences.v1'));assert(stored.keys.text==='7'&&stored.theme==='dark','persisted profile');
+       all('dialog[open] button').find(b=>b.textContent==='Restore defaults').click();q('[data-id=prefs-close]').click();await frame();
+       await report({ms:performance.now()-t});return
+     }
+     const choice=op.startsWith('compare')?'compare':op;await pick(q('[data-id=utility]'),choice);
+     const t=performance.now();q('[data-id=run-utility]').click();if(op==='archive'){await deadline(()=>q('dialog[open] [data-confirm=archive]'),'archive confirmation');q('[data-confirm=archive]').click()}
+     await deadline(()=>{const s=q('footer').textContent;return op==='batch'?s.includes('Gagal'):op.startsWith('compare')?/144 dpi/.test(s):/result\.(pdf|png|txt)$/.test(s)},'utility '+op);
+     await report({ms:performance.now()-t,message:q('footer').textContent});return;
+   }
+   if(window.IG_OCR){
+     const language=q('[aria-label="OCR language"]');language.value=window.IG_OCR;language.dispatchEvent(new Event('change',{bubbles:true}));await frame();
+     const t=performance.now();q('[aria-label="Save Searchable Copy"]').click();
+     await deadline(()=>q('footer').textContent.includes('Salinan OCR tersimpan'),'OCR publication');
+     await report({ms:performance.now()-t,dpr:devicePixelRatio});return;
+   }
+   const input=q('header input:not([type="password"])');
+   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'LeAf');
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   await deadline(()=>q('output').textContent==='1/3' && q('mark'),'search');
+   q('[aria-label="Next result"]').click();await deadline(()=>q('output').textContent==='2/3','next');
+   q('[aria-label="Next result"]').click();await ready(2);await deadline(()=>q('mark'),'rotated hit');
+   selectZoom('width');selectZoom('page');selectZoom('1.5');
+   await deadline(()=>q('.paper canvas')?.dataset.ready?.split(':')[2]===String(Math.round(300*2*devicePixelRatio)),'zoom generation');
+   await deadline(()=>all('aside canvas[data-ready]').length===3,'thumbnails');
+   page(3);await ready(3);assert(!q('mark'),'stale highlight');
+   result.viewport=[q('.viewport').clientWidth,q('.viewport').clientHeight];
+   if(!window.IG_BENCH&&!window.IG_PAGES&&!window.IG_FORMS&&!window.IG_REDACT){
+     page(2);await ready(2);
+     const tool=q('[aria-label="Annotation tool"]');assert(tool,'M2 toolbar unavailable');
+     tool.value='Square';tool.dispatchEvent(new Event('change',{bubbles:true}));
+     await deadline(()=>q('svg[data-editable="true"]'),'annotation surface');
+     const svg=q('svg[data-editable="true"]'),box=svg.getBoundingClientRect();
+     for(const [event,pos] of [['pointerdown',.15],['pointermove',.5],['pointerup',.5]]){
+       svg.dispatchEvent(new PointerEvent(event,{bubbles:true,pointerId:1,button:0,clientX:box.x+box.width*pos,clientY:box.y+box.height*pos}));
+       await frame()
+     }
+     await deadline(()=>q('[data-annotation="Square"]'),'rotated shape');
+     q('[aria-label="Undo"]').click();await deadline(()=>!q('[data-annotation="Square"]'),'undo');
+     q('[aria-label="Redo"]').click();await deadline(()=>q('[data-annotation="Square"]'),'redo');
+     page(1);await ready(1);
+     const choose=async kind=>{tool.value=kind;tool.dispatchEvent(new Event('change',{bubbles:true}));await frame();await deadline(()=>q('svg[data-editable="true"]'),'activate '+kind)};
+     const draw=async(kind,coordinates)=>{
+       const el=q('svg[data-editable="true"]'),b=el.getBoundingClientRect();
+       const fire=(event,[x,y])=>el.dispatchEvent(new PointerEvent(event,{bubbles:true,pointerId:2,button:0,clientX:b.x+b.width*x/200,clientY:b.y+b.height*(300-y)/300}));
+       if(kind==='Polygon'){
+         for(const pt of coordinates){fire('pointerdown',pt);fire('pointerup',pt);await frame()}
+         el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+       }else{
+         fire('pointerdown',coordinates[0]);for(const pt of coordinates.slice(1)){fire('pointermove',pt);await frame()}
+         fire('pointerup',coordinates.at(-1));
+       }
+       await deadline(()=>q('[data-annotation="'+kind+'"]'),kind);
+     };
+     const shapes={Highlight:[[23,184],[53,184]],Underline:[[23,184],[53,184]],StrikeOut:[[23,184],[53,184]],
+       Text:[[140,160],[140,160]],FreeText:[[12,210],[188,240]],Line:[[12,76],[80,95]],
+       Polygon:[[82,75],[99,95],[116,72]],Circle:[[124,76],[147,96]],Ink:[[154,76],[164,95],[176,80]]};
+     for(const [kind,pts] of Object.entries(shapes)){
+       await choose(kind);
+       if(kind==='Text'||kind==='FreeText'){
+         const el=q('textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,'Halo, ini teks é ñ');
+         el.dispatchEvent(new Event('input',{bubbles:true}));await frame();
+       }
+       if(kind==='Line'){
+         const el=q('svg[data-editable="true"]');el.focus();
+         for(const key of [' ','ArrowRight','ArrowDown','Enter']){el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));await frame()}
+         await deadline(()=>q('[data-annotation="Line"]'),'keyboard line');
+       }else await draw(kind,pts);
+     }
+     result.saveStart=Date.now();const t0=performance.now();
+     q('[aria-label="Save Annotated Copy"]').click();await deadline(()=>q('footer').textContent.includes('Salinan tersimpan'),'safe publication');
+     result.saveMs=performance.now()-t0;result.saveEnd=Date.now();
+     // A second save to the same native-test destination must preserve the first copy.
+     q('[aria-label="Undo"]').click();await frame();q('[aria-label="Save Annotated Copy"]').click();
+     await deadline(()=>q('footer').textContent.includes('sudah ada'),'no-clobber');
+     assert(!q('[aria-label="Save Annotated Copy"]').disabled,'failed save discarded edits');
+   }
+   if(window.IG_PAGES){
+     await deadline(()=>q('[aria-label="Page operation"]'),'page operation');
+     const op=q('[aria-label="Page operation"]');op.value=window.IG_PAGES;op.dispatchEvent(new Event('change',{bubbles:true}));await frame();
+     const input=q('[aria-label="Page numbers"]');if(input){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,window.IG_PAGES==='split'?'1':'3,1,2');input.dispatchEvent(new Event('input',{bubbles:true}));await frame()}
+     const t=performance.now();q('[aria-label="Save Page Copy"]').click();await deadline(()=>q('footer').textContent.includes('Salinan halaman tersimpan'),'page publication');result.ms=performance.now()-t;
+   }
+   if(window.IG_REDACT){
+     page(2);await ready(2);
+     await deadline(()=>q('[aria-label="Mark redaction"]'),'redaction controls');
+     q('[aria-label="Mark redaction"]').click();await deadline(()=>q('.paper [data-redaction]'),'visible mask');
+     q('[aria-label="Export Redacted Copy"]').click();await deadline(()=>q('dialog[open]'),'explicit confirmation');
+     const t=performance.now();q('dialog[open] [aria-label="Confirm Redaction"]').click();await deadline(()=>q('footer').textContent.includes('Salinan redaksi tersimpan'),'redaction publication');result.ms=performance.now()-t;
+   }
+   if(window.IG_FORMS){
+     await deadline(()=>q('[aria-label="Form operation"]'),'form operation');
+     for(const [label,value] of [['Field name','Owner'],['Field value','Halo é']]){
+       const el=q('[aria-label="'+label+'"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));await frame()
+     }
+     const t=performance.now();q('[aria-label="Save Form Copy"]').click();
+     await deadline(()=>q('footer').textContent.includes('Salinan form tersimpan'),'form publication');result.ms=performance.now()-t;
+   }
+   if(window.IG_BENCH){
+     for(let i=0;i<30;i++){
+       selectZoom('1');await ready(3);const old=q('.paper canvas').dataset.ready.split(':')[0];
+       let t=performance.now();open();await ready(1,old);result.open.push(performance.now()-t);
+       t=performance.now();page(3);await ready(3);result.miss.push(performance.now()-t);
+       page(1);await ready(1);t=performance.now();page(3);await ready(3);result.hit.push(performance.now()-t);
+       t=performance.now();selectZoom('1.5');
+       await deadline(()=>all('.paper canvas').length && all('.paper canvas').every(c=>c.dataset.ready?.split(':')[2]===String(Math.round(2400*devicePixelRatio))),'large zoom');await frame();
+       result.zoom.push(performance.now()-t);
+       t=performance.now();q('.viewport').scrollTop=1100;
+       await deadline(()=>all('.paper canvas').length && all('.paper canvas').every(c=>Number(c.dataset.ready?.split(':')[5])>=1024),'large pan');await frame();result.pan.push(performance.now()-t);
+     }
+   }
+   await report(result);
+ }catch(e){await report({error:String(e)})}
+})()

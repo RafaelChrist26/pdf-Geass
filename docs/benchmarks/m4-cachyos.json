@@ -1,0 +1,270 @@
+{
+  "os": "CachyOS",
+  "arch": "x86_64",
+  "kernel": "6.18.60-2-cachyos-lts",
+  "cpu": "AMD Ryzen 3 2200G with Radeon Vega Graphics",
+  "binary_sha256": "d2d43805790404ca0c4aa62fb53c07c452a2f1c16e40a6b6d4e42109eddd8efd",
+  "method": "Click to published destination; process-tree PSS periodically sampled from open through exit, not exact high-water mark.",
+  "rows": [
+    {
+      "op": "ocr-eng",
+      "trial": 1,
+      "lang": "eng",
+      "ms": 151,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 317677
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 1,
+      "lang": "ind",
+      "ms": 134,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 316905
+    },
+    {
+      "op": "redact",
+      "trial": 1,
+      "ms": 369,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 408325
+    },
+    {
+      "op": "ocr-eng",
+      "trial": 2,
+      "lang": "eng",
+      "ms": 132,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 313669
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 2,
+      "lang": "ind",
+      "ms": 185,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 319143
+    },
+    {
+      "op": "redact",
+      "trial": 2,
+      "ms": 372,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 420525
+    },
+    {
+      "op": "ocr-eng",
+      "trial": 3,
+      "lang": "eng",
+      "ms": 136,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 332010
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 3,
+      "lang": "ind",
+      "ms": 129,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 325519
+    },
+    {
+      "op": "redact",
+      "trial": 3,
+      "ms": 350,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 418711
+    },
+    {
+      "op": "ocr-eng",
+      "trial": 4,
+      "lang": "eng",
+      "ms": 130,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 327579
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 4,
+      "lang": "ind",
+      "ms": 148,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 349914
+    },
+    {
+      "op": "redact",
+      "trial": 4,
+      "ms": 300,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 420500
+    },
+    {
+      "op": "ocr-eng",
+      "trial": 5,
+      "lang": "eng",
+      "ms": 113,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 327154
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 5,
+      "lang": "ind",
+      "ms": 113,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 324976
+    },
+    {
+      "op": "redact",
+      "trial": 5,
+      "ms": 344,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 419919
+    },
+    {
+      "op": "ocr-eng",
+      "trial": 6,
+      "lang": "eng",
+      "ms": 129,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 326876
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 6,
+      "lang": "ind",
+      "ms": 124,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 327464
+    },
+    {
+      "op": "redact",
+      "trial": 6,
+      "ms": 278,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 431660
+    },
+    {
+      "op": "ocr-eng",
+      "trial": 7,
+      "lang": "eng",
+      "ms": 117,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 329460
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 7,
+      "lang": "ind",
+      "ms": 114,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 325562
+    },
+    {
+      "op": "redact",
+      "trial": 7,
+      "ms": 318,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 401637
+    },
+    {
+      "op": "ocr-eng",
+      "trial": 8,
+      "lang": "eng",
+      "ms": 147,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 328099
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 8,
+      "lang": "ind",
+      "ms": 130,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 324939
+    },
+    {
+      "op": "redact",
+      "trial": 8,
+      "ms": 355,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 408557
+    },
+    {
+      "op": "ocr-eng",
+      "trial": 9,
+      "lang": "eng",
+      "ms": 148,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 327948
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 9,
+      "lang": "ind",
+      "ms": 115,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 325285
+    },
+    {
+      "op": "redact",
+      "trial": 9,
+      "ms": 407,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 404480
+    },
+    {
+      "op": "ocr-eng",
+      "trial": 10,
+      "lang": "eng",
+      "ms": 114,
+      "fixture_bytes": 12532,
+      "out_bytes": 31421,
+      "pss_kib": 324610
+    },
+    {
+      "op": "ocr-ind",
+      "trial": 10,
+      "lang": "ind",
+      "ms": 131,
+      "fixture_bytes": 13864,
+      "out_bytes": 32799,
+      "pss_kib": 323803
+    },
+    {
+      "op": "redact",
+      "trial": 10,
+      "ms": 372,
+      "fixture_bytes": 48491,
+      "out_bytes": 138345,
+      "pss_kib": 418418
+    }
+  ]
+}

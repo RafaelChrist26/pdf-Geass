@@ -1,0 +1,31 @@
+{
+  "productName": "Immergreen PDF",
+  "version": "0.1.0",
+  "identifier": "org.immergreen.pdf",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Immergreen PDF",
+        "width": 1080,
+        "height": 760
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb",
+      "nsis"
+    ],
+    "resources": [
+      "runtime/"
+    ]
+  }
+}
