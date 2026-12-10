@@ -35,6 +35,7 @@ for name in ['react','react-dom','scheduler','@tauri-apps/api']:
 special=out/'product';special.mkdir(exist_ok=True)
 for name in ['LICENSE','THIRD_PARTY.md']:shutil.copy2(root/name,special/name)
 if sys.platform=='win32':shutil.copytree(root/'docs/licenses/webview2-sdk-1.0.3800.47',special/'webview2-sdk-1.0.3800.47',dirs_exist_ok=True)
+if sys.platform.startswith('linux'):shutil.copytree(root/'docs/licenses/tauri-gstreamer-0.0.2',special/'tauri-gstreamer-0.0.2',dirs_exist_ok=True)
 runtime=out.parent
 files={};texts={}
 for path in [runtime/'LICENSE.pdfium',*sorted((runtime/'licenses').rglob('*')),*sorted((runtime/'ocr/licenses').rglob('*')),*sorted(out.rglob('*'))]:

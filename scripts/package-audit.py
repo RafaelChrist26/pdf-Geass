@@ -24,4 +24,9 @@ if __name__=='__main__':
             if 'notices/product/webview2-sdk-1.0.3800.47/'+n not in catalog['files']:raise ValueError('No Microsoft '+n)
     all_files=manifest(root);other={k:v for k,v in all_files.items() if not (root/k).is_relative_to(installed)}
     if sys.platform=='win32' and {k.lower() for k in other if k.lower().endswith(('.exe','.dll'))}!={'immergreen-pdf.exe','uninstall.exe'}:raise ValueError('Unexpected installed Windows binaries')
+    if sys.platform.startswith('linux'):
+        plugin=[v for k,v in other.items() if k.endswith('/gstreamer-1.0/libgsttauriasset.so')]
+        if plugin!=['7e94585bd146e20022df4fee574f10967840bae9ded3b5099a13b182cdb0d2f8']:raise ValueError('Unrecognized GStreamer asset plugin')
+        for n in ['LICENSE-MIT','LICENSE-APACHE-2.0','LICENSE.spdx']:
+            if 'notices/product/tauri-gstreamer-0.0.2/'+n not in catalog['files']:raise ValueError('GStreamer notice missing')
     print('PACKAGE_INVENTORY',json.dumps(dict(resources=len(resources),all_files=len(all_files),notices=len(catalog['files']),other=other,tree_sha256=hashlib.sha256(json.dumps(all_files,sort_keys=True).encode()).hexdigest()),sort_keys=True))
