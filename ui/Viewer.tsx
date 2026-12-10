@@ -16,7 +16,7 @@ import {InfoPanel} from './InfoPanel';
 import {ContentActions} from './ContentActions';
 import {PageActions} from './PageActions';
 import {PrivacyPanel,type Mask} from './PrivacyPanel';
-import {Preferences} from './Preferences';
+import {Preferences} from './PreferencesDialog';
 import {Ribbon,Group} from './Ribbon';
 import {Icon,type IconName} from './icons';
 import {matchCommand,emit,useCommands,shortcutOf,type Cmd} from './commands';
