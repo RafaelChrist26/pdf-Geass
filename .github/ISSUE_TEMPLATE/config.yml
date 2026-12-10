@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private vulnerability report / Laporan kerentanan privat
+    url: https://github.com/RafaelChrist26/pdf-Geass/security/advisories/new
+    about: Please do not post security findings in public issues.
