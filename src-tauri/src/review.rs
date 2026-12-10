@@ -173,14 +173,22 @@ pub async fn search_native(
         })
         .await;
     }
-    let Some(dir) = rfd::AsyncFileDialog::new()
-        .set_title("Search top-level PDFs")
-        .pick_folder()
-        .await
-    else {
-        return Ok(None);
+    #[cfg(feature = "desktop-test")]
+    let test_folder = std::env::var_os("IG_TEST_SEARCH_FOLDER").map(std::path::PathBuf::from);
+    #[cfg(not(feature = "desktop-test"))]
+    let test_folder: Option<std::path::PathBuf> = None;
+    let dir = if let Some(p) = test_folder {
+        p
+    } else {
+        let Some(f) = rfd::AsyncFileDialog::new()
+            .set_title("Search top-level PDFs")
+            .pick_folder()
+            .await
+        else {
+            return Ok(None);
+        };
+        f.path().to_owned()
     };
-    let dir = dir.path().to_owned();
     let runtime = app
         .path()
         .resource_dir()

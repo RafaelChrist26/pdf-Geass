@@ -58,6 +58,8 @@ with tempfile.TemporaryDirectory() as d:
         folder=Path(d);kind='txt' if util in ('text','prefs') else 'png' if util=='png' else 'pdf'
         target=folder/('result.'+kind);env['IG_TEST_UTILITY']=util;env['IG_TEST_DEST']=str(target)
         if util=='review':
+            search=folder/'search';search.mkdir();(search/'one.pdf').write_bytes(data);(search/'broken.pdf').write_bytes(b'%PDF-bad')
+            (search/'nested').mkdir();(search/'nested/hidden.pdf').write_bytes(data);env['IG_TEST_SEARCH_FOLDER']=str(search)
             sys.path.insert(0,str(ROOT/'tests/m4'));from test_pixels import page_fixture
             review=folder/'review.pdf';review.write_bytes(page_fixture());env['IG_TEST_INPUTS']=json.dumps([str(review)])
         if util=='import':
@@ -108,7 +110,7 @@ with tempfile.TemporaryDirectory() as d:
                 from test_compress import fidelity
                 fidelity(paths[0].read_bytes(),(folder/'one.compressed.pdf').read_bytes())
             elif util.startswith('compare'):
-                assert result['message']==('Identik pada raster 144 dpi' if util=='compare-same' else 'Halaman berbeda (144 dpi): 1')
+                assert result['message']==('Identik pada raster 144 dpi' if util=='compare-same' else 'Halaman berbeda (teks asli): 1' if util=='compareText' else 'Halaman berbeda (144 dpi): 1')
             elif util in ('text','prefs'):
                 s=target.read_text(encoding='utf8');assert 'Leaf LEAF café' in s and len(s.split('\x0c'))==3
             elif util=='png':
