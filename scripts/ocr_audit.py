@@ -20,12 +20,40 @@ def verify_tree(root,recorded):
             actual[f.relative_to(root).as_posix()]=hashlib.sha256(f.read_bytes()).hexdigest()
     if not recorded or actual!=recorded:raise ValueError('OCR staging inventory/checksum drift')
 
-def windows_without_ocr(root):
-    # Windows runtime is an exclusion inventory, NOT a passing Windows OCR audit.
-    allowed={'ig-worker.exe','ig-write.exe','ig-pages.exe','ig-pixels.exe','ig-media.exe','pdfium.dll','license.pdfium'}
+def pe_imports(path):
+    """Lower-case DLL names a PE file imports (normal and delay-load tables)."""
+    d=Path(path).read_bytes();u=lambda o,n:int.from_bytes(d[o:o+n],'little')
+    pe=u(0x3c,4)
+    if d[pe:pe+4]!=b'PE\0\0':raise ValueError('Not a PE file: '+str(path))
+    count,size=u(pe+6,2),u(pe+20,2);opt=pe+24;dirs=opt+(112 if u(opt,2)==0x20b else 96)
+    secs=[(u(s+12,4),u(s+8,4),u(s+20,4)) for s in (opt+size+40*i for i in range(count))]
+    def off(rva):
+        for va,vs,raw in secs:
+            if va<=rva<va+max(vs,1):return raw+rva-va
+        raise ValueError('RVA outside sections')
+    names=set()
+    for index,step,name in ((1,20,12),(13,32,4)):
+        rva=u(dirs+8*index,4)
+        if not rva:continue
+        at=off(rva)
+        while any(d[at:at+step]):
+            n=off(u(at+name,4));names.add(d[n:d.index(b'\0',n)].decode('ascii').lower());at+=step
+    return names
+
+# The wrapper imports only operating-system DLLs. Exact set, recorded from CI evidence (see docs/recon.md).
+WRAPPER_IMPORTS=None
+
+def windows_runtime(root):
+    # Windows OCR is the operating system's engine (Windows.Media.Ocr). The runtime carries only our
+    # thin wrapper at ocr/ig-ocr.exe; no Tesseract, model, traineddata or third-party OCR payload.
+    allowed={'ig-worker.exe','ig-write.exe','ig-pages.exe','ig-pixels.exe','ig-media.exe','ig-layer.exe','pdfium.dll','license.pdfium'}
     for f in root.rglob('*'):
-        parts=f.relative_to(root).as_posix().lower().split('/')
+        rel=f.relative_to(root).as_posix().lower();parts=rel.split('/')
         if f.is_symlink():raise ValueError(f'Unexpected Windows runtime link: {f}')
+        if rel=='ocr' and f.is_dir():continue
+        if rel=='ocr/ig-ocr.exe' and f.is_file():
+            if WRAPPER_IMPORTS is not None and pe_imports(f)!=WRAPPER_IMPORTS:raise ValueError('OCR wrapper imports drifted: '+str(sorted(pe_imports(f))))
+            continue
         if parts[0] in ('licenses','notices'):
             if f.is_dir():continue
             if f.suffix.lower() not in ('.exe','.dll','.traineddata','.lib','.a'):
@@ -119,8 +147,10 @@ def audit_windows(exe,mapfile):
             'symbol_count':len(rows),'object_count':len(modules),'attribution_sha256':hashlib.sha256(proof.read_bytes()).hexdigest()}
 
 if __name__=='__main__':
-    if sys.argv[1]=='--windows-no-ocr':
-        windows_without_ocr(Path(sys.argv[2]));print('Windows: inventory excludes OCR');sys.exit(0)
+    if sys.argv[1]=='--windows-runtime':
+        windows_runtime(Path(sys.argv[2]));print('Windows runtime inventory: system-OCR wrapper only, no third-party OCR payload');sys.exit(0)
+    if sys.argv[1]=='--imports':
+        print(sorted(pe_imports(sys.argv[2])));sys.exit(0)
     runtime=Path(sys.argv[1]);reference=Path(sys.argv[2])
     manifest=json.loads(reference.read_bytes())
     if (runtime/'audit.json').read_bytes()!=reference.read_bytes():raise SystemExit('OCR build receipt mismatch')

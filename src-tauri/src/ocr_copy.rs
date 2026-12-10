@@ -29,6 +29,14 @@ fn recognize(runtime: &Path, lang: &str, w: u32, h: u32, rgb: &[u8]) -> Result<V
     let sent = writeln!(stdin, "{w} {h}").and_then(|_| stdin.write_all(rgb));
     drop(stdin);
     let result = proc.wait_with_output().map_err(|_| "OCR gagal")?;
+    if cfg!(windows) && result.status.code() == Some(3) {
+        // The recognizer for this language is not installed in Windows. Never fall back to another language.
+        return Err(format!(
+            "Pengenal OCR Windows untuk bahasa ini belum terpasang. Pasang lewat Pengaturan > Waktu & bahasa > Bahasa & wilayah > tambah bahasa ({}), lalu mulai ulang aplikasi. Atau, sebagai administrator: Add-WindowsCapability -Online -Name Language.OCR~~~{}~0.0.1.0",
+            if lang == "ind" { "Indonesia" } else { "English" },
+            if lang == "ind" { "id-ID" } else { "en-US" }
+        ).into());
+    }
     if !result.status.success() || sent.is_err() {
         return Err("Model tidak tersedia atau halaman gagal dikenali".into());
     }
@@ -59,8 +67,8 @@ pub async fn ocr_copy(
     id: u32,
     lang: String,
 ) -> Result<Option<String>> {
-    if !cfg!(target_os = "linux") {
-        return Err("OCR Windows: ditunda".into());
+    if !cfg!(any(target_os = "linux", windows)) {
+        return Err("OCR tidak tersedia di platform ini".into());
     }
     let Some(path) = super::page_copy::destination(false, "Searchable copy.pdf").await else {
         return Ok(None);
@@ -73,8 +81,8 @@ pub(super) async fn ocr_to(
     lang: String,
     path: std::path::PathBuf,
 ) -> Result<Option<String>> {
-    if !cfg!(target_os = "linux") {
-        return Err("OCR Windows: ditunda".into());
+    if !cfg!(any(target_os = "linux", windows)) {
+        return Err("OCR tidak tersedia di platform ini".into());
     }
     if lang != "eng" && lang != "ind" {
         return Err("Pilih bahasa Inggris atau Indonesia".into());

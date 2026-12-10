@@ -56,7 +56,7 @@ foreach ($bin in Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object 
 }
 python scripts/package-audit.py src-tauri/runtime $env:IG_RUNTIME $root
 if ($LASTEXITCODE -ne 0) { throw 'Installed package inventory failed' }
-python scripts/ocr_audit.py --windows-no-ocr $env:IG_RUNTIME
+python scripts/ocr_audit.py --windows-runtime $env:IG_RUNTIME
 if ($LASTEXITCODE -ne 0) { throw 'Unexpected files in installed Windows runtime (OCR deferred)' }
 Write-Host "Testing installed worker: $env:IG_RUNTIME\ig-worker.exe"
 python -m unittest discover -s tests -v

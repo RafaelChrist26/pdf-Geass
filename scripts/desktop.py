@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as d:
             for f,b in zip(paths,[pdf(raw_image=True),b'%PDF-bad',pdf(raw_image=True)]):f.write_bytes(b)
             checksrc=[hashlib.sha256(p.read_bytes()).digest() for p in paths]
             (folder/'existing.compressed.pdf').write_bytes(b'keep');env['IG_TEST_INPUTS']=json.dumps(list(map(str,paths)));env['IG_TEST_DEST']=d
-    if ocr:env['IG_TEST_OCR']=ocr
+    if ocr:env['IG_TEST_OCR']=ocr;env['IG_TEST_REOPEN']='1'
     if redact:env['IG_TEST_REDACT']='1'
     if forms:env['IG_TEST_FORMS']='1'
     if pages:env['IG_TEST_PAGES']=pages
@@ -180,6 +180,7 @@ with tempfile.TemporaryDirectory() as d:
             print('M3_TRIAL '+json.dumps(dict(ms=result['ms'],pss_kib=max(s['pss_kib'] for s in samples),fixture_bytes=len(data),dpr=result['dpr'])))
         if ocr:
             dest=Path(d)/'annotated.pdf';out=dest.read_bytes()
+            assert fixture.read_bytes()==data,'source scan changed'
             assert render(out)[2]==render(data)[2]
             assert search_hits(dest,SENTENCES[ocr])==[1,1], 'PDF.js/Poppler find on saved GUI output'
             rows=json.loads(subprocess.check_output(['node',ROOT/'tests/m2/read-pages.mjs',dest]).decode().strip().splitlines()[-1])

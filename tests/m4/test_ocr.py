@@ -36,7 +36,6 @@ def recognize(src,lang):
 def search_hits(path,sentence):
     cmds=(['node',ROOT/'tests/m2/read-ocr.mjs',path,sentence],[ROOT/'.cache/m2'/('ocr-find'+EXE),path,sentence])
     return [int(subprocess.check_output(cmd,timeout=20).decode().strip().splitlines()[-1]) for cmd in cmds]
-@unittest.skipIf(os.name=='nt','OCR Windows: ditunda; installed inventory and disabled command tested separately')
 class Ocr(unittest.TestCase):
     def test_layer_positions(self):
         s=scan('Layout only');axes,_,rgb=render(s)
@@ -55,7 +54,12 @@ class Ocr(unittest.TestCase):
                 original=scan(sentence);p=Path(d)/'scan.pdf';p.write_bytes(original)
                 def pdfjs(path):return json.loads(subprocess.check_output(['node',ROOT/'tests/m2/read-pages.mjs',path]).decode().strip().splitlines()[-1])[0]['text']
                 self.assertEqual(pdfjs(p),'');self.assertFalse(subprocess.check_output(['pdftotext',p,'-']).strip())
-                out=Path(d)/'ocr.pdf';out.write_bytes(recognize(original,lang))
+                out=Path(d)/'ocr.pdf'
+                try:out.write_bytes(recognize(original,lang))
+                except subprocess.CalledProcessError as e:
+                    # Windows only: the Indonesian recognizer is an optional OS language pack. English must always work.
+                    if os.name=='nt' and lang=='ind' and e.returncode==3:self.skipTest('Windows Indonesian OCR recognizer not installed (exit 3); no fallback to another language')
+                    raise
                 for text in (pdfjs(out),subprocess.check_output(['pdftotext',out,'-']).decode()):
                     self.assertIn(sentence,' '.join(text.split()))
                 _,(w,h,pw,ph),rgb=render(original)
