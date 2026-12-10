@@ -17,19 +17,27 @@ pub async fn redact_copy(
     id: u32,
     masks: Vec<Mask>,
 ) -> Result<Option<String>> {
-    if masks.is_empty() || masks.len() > 1024 {
-        return Err("Tandai minimal satu area, maksimal 1024".into());
-    }
     let Some(path) = super::page_copy::destination(false, "Redacted copy.pdf").await else {
         return Ok(None);
     };
+    redact_to(state.inner().clone(), id, masks, path).await
+}
+pub(super) async fn redact_to(
+    store: Store,
+    id: u32,
+    masks: Vec<Mask>,
+    path: std::path::PathBuf,
+) -> Result<Option<String>> {
+    if masks.is_empty() || masks.len() > 1024 {
+        return Err("Tandai minimal satu area, maksimal 1024".into());
+    }
     if path
         .try_exists()
         .map_err(|_| "Tujuan tidak dapat diperiksa")?
     {
         return Err("Pilih nama baru".into());
     }
-    let (runtime, dimensions, images) = with_session(state.inner().clone(), id, move |s| {
+    let (runtime, dimensions, images) = with_session(store, id, move |s| {
         for m in &masks {
             let [l, t, r, b] = m.rect;
             if m.page >= s.pages

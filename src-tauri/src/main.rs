@@ -1,3 +1,4 @@
+mod cli;
 mod ocr_copy;
 mod page_copy;
 mod privacy;
@@ -291,6 +292,9 @@ fn test_report(app: tauri::AppHandle, result: serde_json::Value) -> Result<()> {
     Ok(())
 }
 fn main() {
+    if std::env::args_os().len() > 1 {
+        std::process::exit(cli::run());
+    }
     let builder = tauri::Builder::default().manage(Store::default());
     #[cfg(feature = "desktop-test")]
     let builder = builder

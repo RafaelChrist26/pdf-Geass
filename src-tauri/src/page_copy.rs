@@ -164,6 +164,17 @@ pub async fn page_copy(
     else {
         return Ok(None);
     };
+    publish_edit(source, runtime, count, edit, paths, target).await
+}
+pub(super) async fn publish_edit(
+    source: Arc<Vec<u8>>,
+    runtime: PathBuf,
+    count: u32,
+    edit: Edit,
+    paths: Vec<PathBuf>,
+    target: PathBuf,
+) -> Result<Option<String>> {
+    let split = edit.op == "split";
     tauri::async_runtime::spawn_blocking(move || {
         let mut total = source.len() as u64;
         let mut inputs = vec![source];
