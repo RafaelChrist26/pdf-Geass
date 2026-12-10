@@ -89,17 +89,17 @@
          el.labels?.[0]?.textContent||(el.tagName==='BUTTON'?el.textContent:'');
        assert(!!text?.trim(),'unnamed '+el.tagName)
      }
-     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'P',ctrlKey:true,shiftKey:true,bubbles:true}));
      await deadline(()=>q('dialog[open] [data-command=verify]'),'palette verify');
      q('[data-command=verify]').click();
      await deadline(()=>q('footer').textContent.includes('embedded streams: 1'),'report attachments');
      const msg=q('footer').textContent;assert(msg.includes('Info: true')&&msg.includes('XMP/metadata streams: 1')&&msg.includes('multiple EOF markers: true')&&!msg.includes('secret-'),'typed metadata without content');
-     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'P',ctrlKey:true,shiftKey:true,bubbles:true}));
      q('[data-command=regex]').click();const el=q('dialog[open] input');
      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'(?i)lea[f]');
      el.dispatchEvent(new Event('input',{bubbles:true}));await frame();q('dialog[open] form button').click();
      await deadline(()=>q('footer').textContent.includes('1 (2), 2 (1)'),'regex page counts');
-     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'P',ctrlKey:true,shiftKey:true,bubbles:true}));
      await deadline(()=>q('dialog[open] [data-command=folder]'),'folder palette');q('[data-command=folder]').click();
      const input=q('dialog[open] input');assert(document.activeElement===input,'focus starts at pattern');
      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'(?i)leaf');input.dispatchEvent(new Event('input',{bubbles:true}));await frame();
