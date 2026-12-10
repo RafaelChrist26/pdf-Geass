@@ -111,7 +111,7 @@ with tempfile.TemporaryDirectory() as d:
         if util=='idle-win':
             raw=sampler.communicate(timeout=30)[0];assert sampler.returncode==0
             samples=[s for s in json.loads(raw) if result['start']<=s['time'] and s['end']<=result['stop'] and s['processes']>1]
-            evidence={'samples':len(samples),'window_ms':result['stop']-result['start'],'max_nonlocal_peers':max((s['nonlocal'] for s in samples),default=None)}
+            evidence={'samples':len(samples),'window_ms':result['stop']-result['start'],'max_nonlocal_peers':max((s['nonlocal'] for s in samples),default=None),'peer_kinds':sorted({k for s in samples for k in s['kinds']})}
             print('M8_IDLE_WINDOWS '+json.dumps(evidence));assert len(samples)>=2 and evidence['max_nonlocal_peers']==0;sys.exit(0)
         if util=='idle':
             from idle_trace import audit

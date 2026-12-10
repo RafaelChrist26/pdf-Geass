@@ -11,7 +11,8 @@
       {
         "title": "Immergreen PDF",
         "width": 1080,
-        "height": 760
+        "height": 760,
+        "additionalBrowserArgs": "--disable-background-networking"
       }
     ],
     "security": {
