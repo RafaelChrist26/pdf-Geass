@@ -3,6 +3,7 @@ pub mod font;
 pub mod forms;
 pub mod inspect;
 pub mod marks;
+pub mod navigation;
 pub mod ocr;
 pub mod pages;
 pub mod rgb_pdf;

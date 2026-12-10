@@ -15,6 +15,8 @@ pub struct Request {
     pub rect: Option<[f32; 4]>,
     pub sizes: Vec<usize>,
     #[serde(default)]
+    pub entry: Option<crate::navigation::Entry>,
+    #[serde(default)]
     pub form: Option<crate::forms::FieldEdit>,
     #[serde(default)]
     pub password: Option<String>,
@@ -75,6 +77,13 @@ pub fn serialize(mut doc: Document, expected: usize) -> Result<Vec<u8>> {
 }
 
 pub fn transform(request: &Request, inputs: Vec<Document>) -> Result<Vec<u8>> {
+    if matches!(
+        request.op.as_str(),
+        "bookmark-add" | "bookmark-edit" | "bookmark-delete" | "page-label"
+    ) {
+        let [doc]: [Document; 1] = inputs.try_into().map_err(|_| "Pilih satu PDF")?;
+        return crate::navigation::edit(doc, request);
+    }
     if request.op == "compress" {
         if inputs.len() != 1 || request.sizes.len() != 1 || !request.pages.is_empty() {
             return Err("Kompresi memerlukan satu dokumen lengkap".into());
