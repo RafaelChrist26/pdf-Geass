@@ -14,13 +14,13 @@ const id:Record<string,string>={
  'Ribbon':'Pita perintah','Quick access':'Akses cepat','File':'Berkas','Home':'Beranda','View':'Tampilan','Comment':'Komentar','Protect':'Lindungi','Form':'Formulir','Organize':'Atur','Convert':'Konversi',
  'Application':'Aplikasi','Batch':'Massal','Output':'Keluaran','Tools':'Alat','Panes':'Panel','Navigate':'Navigasi','Find':'Cari','Markup':'Markup','Review':'Tinjau','Privacy':'Privasi','Content':'Isi',
  'Print':'Cetak','Email':'Email','Hand tool':'Alat tangan','Actual size':'Ukuran asli','First page':'Halaman pertama','Previous page':'Halaman sebelumnya','Next page':'Halaman berikutnya','Last page':'Halaman terakhir',
- 'Bookmarks':'Penanda','Layers':'Layer','Navigation panes':'Panel navigasi','Page and zoom':'Halaman dan perbesaran','Go to page':'Ke halaman'
+ 'Bookmarks':'Penanda','Tool list':'Daftar alat','Add bookmark':'Tambah bookmark','Edit bookmark':'Ubah bookmark','Delete bookmark':'Hapus bookmark','Page label':'Label halaman','Layer on':'Aktifkan layer','Layer off':'Matikan layer','Navigation':'Navigasi','Mark':'Tandai','Layers':'Layer','Navigation panes':'Panel navigasi','Page and zoom':'Halaman dan perbesaran','Go to page':'Ke halaman'
 };
 const english:Record<string,string>={
  'Pemeriksaan struktur dasar, bukan pengesahan PDF/UA atau jaminan urutan baca.':'Basic structure check, not PDF/UA validation or proof of reading order.',
  'Pilih hingga 16 PDF, lalu folder tujuan. Sumber dan tujuan yang sudah ada tidak ditimpa. Tidak ada file yang diproses otomatis.':'Choose up to 16 PDFs, then an output folder. Sources and existing outputs are not overwritten. Files never run automatically.',
  'Bukan redaksi. Isi dokumen dan lampiran tetap ada.':'Not redaction. Document content and attachments remain.',
- 'Belum tersedia.':'Not available yet.','Kembali ke mode jelajah.':'Back to browse mode.',
+ 'Belum tersedia.':'Not available yet.','Daftar belum ada; ubah lewat Organize.':'No list yet; edit through Organize.','Kembali ke mode jelajah.':'Back to browse mode.',
  'Pilih PDF satu halaman dengan satu gambar RGB/gray sederhana.':'Choose a single-page PDF containing one simple RGB/gray image.',
  'Hanya blok teks sederhana. Kotak teks adalah anotasi terpisah; bukan pengganti atau redaksi.':'Simple text blocks only. A text box adds an annotation; it does not replace or redact existing text.',
  'Kiri, atas, kanan, bawah dalam persen halaman tampak':'Left, top, right, bottom in percent of visible page',
