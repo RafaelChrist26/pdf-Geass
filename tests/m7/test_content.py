@@ -2,10 +2,10 @@ import json,sys,tempfile,unittest,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tests/m3'))
 from test_pages import job,pdf
-def rows(b):
+def rows(b,*options):
     with tempfile.TemporaryDirectory() as tmp:
         p=Path(tmp)/'new.pdf';p.write_bytes(b)
-        return json.loads(subprocess.check_output(['node',ROOT/'tests/m2/read-pages.mjs',p]).decode().strip().splitlines()[-1]),subprocess.check_output(['pdftotext',p,'-']).decode()
+        return json.loads(subprocess.check_output(['node',ROOT/'tests/m2/read-pages.mjs',p,*options]).decode().strip().splitlines()[-1]),subprocess.check_output(['pdftotext',p,'-']).decode()
 class Content(unittest.TestCase):
     def test_simple_text_block(self):
         s=pdf();r=job('edit-block',[s],[2],content={'original':'leaf','value':'fern'})

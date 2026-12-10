@@ -117,6 +117,13 @@ pub fn transform(request: &Request, inputs: Vec<Document>) -> Result<Vec<u8>> {
         let [doc]: [Document; 1] = inputs.try_into().map_err(|_| "Choose one PDF")?;
         return crate::content::apply(doc, request);
     }
+    if matches!(
+        request.op.as_str(),
+        "header" | "footer" | "watermark" | "bates" | "background" | "stamp"
+    ) {
+        let [doc]: [Document; 1] = inputs.try_into().map_err(|_| "Choose one PDF")?;
+        return crate::decorations::apply(doc, request);
+    }
     let merge = request.op == "merge";
     if inputs.is_empty()
         || inputs.len() > 16
