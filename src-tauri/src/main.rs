@@ -1,4 +1,6 @@
 mod cli;
+mod reports;
+use reports::{offline_notices, pdf_accessibility};
 mod ocr_copy;
 mod page_copy;
 mod privacy;
@@ -326,6 +328,8 @@ fn main() {
             tile,
             find_text,
             utility,
+            offline_notices,
+            pdf_accessibility,
             test_report,
             ocr_copy,
             redact_copy,
@@ -337,6 +341,8 @@ fn main() {
     #[cfg(not(feature = "desktop-test"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
         utility,
+        offline_notices,
+        pdf_accessibility,
         open_pdf,
         ocr_copy,
         redact_copy,

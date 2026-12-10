@@ -20,6 +20,7 @@ worker=$(find "$tmp" -name ig-worker -type f -print -quit)
 test -x "$worker"
 python3 scripts/ocr_audit.py "$(dirname "$worker")/ocr" .cache/ocr/audited.json
 export IG_RUNTIME="$(dirname "$worker")"
+python3 scripts/package-audit.py src-tauri/runtime "$IG_RUNTIME" "$tmp"
 python3 -m unittest discover -s tests -v
 python3 tests/fixture.py '.cache/m1 fixture.pdf'
 cargo test --manifest-path src-tauri/Cargo.toml --release --locked

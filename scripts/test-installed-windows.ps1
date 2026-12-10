@@ -38,6 +38,8 @@ foreach ($name in 'immergreen-pdf.exe', 'runtime\ig-worker.exe', 'runtime\ig-wri
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing required installed file: $file" }
     Write-Host "$name SHA256=$((Get-FileHash -LiteralPath $file).Hash)"
 }
+python scripts/package-audit.py src-tauri/runtime $env:IG_RUNTIME $root
+if ($LASTEXITCODE -ne 0) { throw 'Installed package inventory failed' }
 python scripts/ocr_audit.py --windows-no-ocr $env:IG_RUNTIME
 if ($LASTEXITCODE -ne 0) { throw 'Unexpected files in installed Windows runtime (OCR deferred)' }
 Write-Host "Testing installed worker: $env:IG_RUNTIME\ig-worker.exe"
