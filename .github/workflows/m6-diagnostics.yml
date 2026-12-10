@@ -1,0 +1,40 @@
+name: M6 one-time Windows diagnostics
+on:
+  pull_request:
+    branches: [main]
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.head_ref == 'm6-review' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == 1
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - name: Inspect MSVC imports; never stage or permit this worker
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $env:IG_DUMPBIN = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+          python scripts/build-ocr.py --inspect-imports-only *> diagnostic.txt
+          $rc = $LASTEXITCODE
+          $imports = Select-String '^OCR_IMPORTS_ONLY ' diagnostic.txt
+          if ($imports) { Write-Output $imports.Line } else { Write-Output 'No import evidence obtained; Windows OCR still blocked.' }
+          if (!$rc -or (Test-Path src-tauri/runtime/ocr)) { throw 'Diagnostic violated no-staging requirement' }
+          exit 0
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-poppler mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gdb mingw-w64-ucrt-x86_64-pkgconf
+      - run: python tests/fixture.py control.pdf
+      - name: One execution of the wide reader on the original synthetic control
+        shell: msys2 {0}
+        run: |
+          c++ -std=c++20 -O2 -g -municode -DIG_DIAGNOSTIC_WIDE tests/m2/g2/read.cpp $(pkg-config --cflags --libs poppler) -o diag.exe
+          export DEBUGINFOD_URLS=
+          gdb -nx -batch -ex 'set debuginfod enabled off' -ex run -ex 'x/i $pc' -ex 'bt 5' --args ./diag.exe control.pdf > diag.log 2>&1 || true
+          grep -Ei 'SIGILL|illegal instruction|exited normally|exited with code|^=>|^#[0-4]' diag.log | cut -d'(' -f1 | cut -c1-180 || echo 'No usable diagnostic.'
+# No uploads, no release, no package and no second run.

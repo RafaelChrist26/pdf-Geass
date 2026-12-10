@@ -17,10 +17,18 @@ static void numbers(const Object& a) {
     }
     std::cout << ']';
 }
+#ifdef IG_DIAGNOSTIC_WIDE
+int wmain(int argc,wchar_t** argv) {
+#else
 int main(int argc,char** argv) {
+#endif
     if(argc!=2 && argc!=3) return 2;
     globalParams=std::make_unique<GlobalParams>();
+#ifdef IG_DIAGNOSTIC_WIDE
+    PDFDoc doc(argv[1], static_cast<int>(std::wstring(argv[1]).size()));
+#else
     PDFDoc doc(std::make_unique<GooString>(argv[1]));
+#endif
     if(!doc.isOk()) return 1;
     int n=argc==3?std::stoi(argv[2]):1;
     if(n<1 || n>doc.getNumPages()) return 2;
