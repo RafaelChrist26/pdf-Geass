@@ -1781,6 +1781,7 @@ dependencies = [
 name = "ig-annotation-writer"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "getrandom 0.3.4",
  "lopdf",
  "png",
@@ -1796,6 +1797,7 @@ name = "immergreen-pdf"
 version = "0.1.0"
 dependencies = [
  "ig-annotation-writer",
+ "regex",
  "rfd",
  "serde",
  "serde_json",

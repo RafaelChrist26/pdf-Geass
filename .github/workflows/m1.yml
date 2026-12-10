@@ -1,8 +1,11 @@
 name: desktop-m1
 on:
+  workflow_dispatch:
   pull_request:
-  push:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -15,7 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
-        with: { node-version: 22 }
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tests/m2/package-lock.json
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: rustup update stable && rustup default stable
@@ -49,7 +57,7 @@ jobs:
           for phase in profile-write profile-read; do
             XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" GDK_BACKEND=x11 xvfb-run -a python3 scripts/desktop.py --utility="$phase"
           done
-          for op in import png text archive compare-same compare-changed batch prefs; do
+          for op in review compareText import png text archive compare-same compare-changed batch prefs; do
             IG_INTEROP=1 GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py --utility="$op" --save-trial
           done
       - if: runner.os == 'Windows'
@@ -84,7 +92,13 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python -m unittest discover -s tests/m4 -v
           if ($LASTEXITCODE) { exit 1 }
-          foreach ($u in 'import','png','text','archive','compare-same','compare-changed','batch','prefs') {
+          $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:RUNNER_TEMP 'm6-profile-proof'
+          foreach ($phase in 'profile-write','profile-read') {
+            python scripts/desktop.py "--utility=$phase"
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          Remove-Item Env:WEBVIEW2_USER_DATA_FOLDER
+          foreach ($u in 'review','compareText','import','png','text','archive','compare-same','compare-changed','batch','prefs') {
             python scripts/desktop.py "--utility=$u"
             if ($LASTEXITCODE) { exit 1 }
           }

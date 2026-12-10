@@ -1,11 +1,12 @@
 """Build only the RGB OCR worker; audit exact linked inputs BEFORE copying to runtime."""
-import hashlib,json,os,platform,re,shutil,subprocess,tarfile,tempfile,urllib.request
+import hashlib,json,os,platform,re,shutil,subprocess,sys,tarfile,tempfile,urllib.request
 from pathlib import Path
 from ocr_audit import REVIEWED,check_components,audit_linux,audit_windows
 
 root=Path(__file__).resolve().parents[1];cache=root/'.cache/ocr';cache.mkdir(parents=True,exist_ok=True)
 win=os.name=='nt'
-if win:raise SystemExit('OCR Windows: ditunda; unresolved final-link MAP. Do not stage or bundle.')
+imports_only = win and sys.argv[1:]==['--inspect-imports-only']
+if win and not imports_only:raise SystemExit('OCR Windows: ditunda; unresolved final-link MAP. Do not stage or bundle.')
 jobs=os.getenv('IG_OCR_JOBS','2')
 if platform.machine().lower() not in ('x86_64','amd64') or platform.system() not in ('Windows','Linux'):raise SystemExit('OCR: x64 Linux/Windows only')
 pin='87416418657359cb625c412a48b6e1d6d41c29bd'
@@ -31,6 +32,7 @@ sources={'tesseract':get('tess.tgz','https://codeload.github.com/tesseract-ocr/t
  'leptonica':get('lept.tgz','https://codeload.github.com/DanBloomberg/leptonica/tar.gz/refs/tags/1.85.0','c01376bce0379d4ea4bc2ec5d5cbddaa49e2f06f88242619ab8c059e21adf233')}
 model={}
 for file,sha in [('eng.traineddata','7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'),('ind.traineddata','69786901da87ab8766c1ea7fbb10b28f2110c14da3f6c8f2735df131fba95d88'),('LICENSE','cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30')]:
+    if imports_only:break
     model[file]=get('models/'+file,'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/'+pin+'/'+file,sha)
 target=root/'src-tauri/runtime/ocr'
 with tempfile.TemporaryDirectory(prefix='build-',dir=cache) as tmp:
@@ -50,7 +52,7 @@ add_executable(ig-ocr ocr.cpp)
 target_link_libraries(ig-ocr PRIVATE libtesseract)
 target_include_directories(ig-ocr PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/include")
 if(MSVC)
-  target_link_options(ig-ocr PRIVATE /MAP:ig-ocr.map /OPT:REF)
+  target_link_options(ig-ocr PRIVATE /OPT:REF)
 else()
   target_link_options(ig-ocr PRIVATE -static -v)
 endif()
@@ -78,7 +80,13 @@ endif()
     if result.returncode:raise RuntimeError(log[-8000:])
     name='ig-ocr'+('.exe' if win else '');(exe,)=build.rglob(name)
     if win:
-        (mapfile,)=build.rglob('ig-ocr.map');evidence=audit_windows(exe,mapfile)
+        # Diagnostic build cannot reach publication, even with a clean import table.
+        assert imports_only
+        res=subprocess.check_output([os.environ['IG_DUMPBIN'],'/nologo','/dependents',exe],text=True)
+        dlls=sorted(set(re.findall(r'(?im)^\s*([\w.-]+\.dll)\s*$',res)))
+        if not dlls:raise ValueError('No parseable import evidence')
+        print('OCR_IMPORTS_ONLY',json.dumps(dict(sha256=digest(exe),dlls=dlls)),flush=True)
+        raise SystemExit('Static provenance not established. No staging or Windows OCR.')
     else:evidence=audit_linux(exe,log,build,prefix,zcache)
     components={k:REVIEWED[k] for k in ('tesseract','leptonica','eng.traineddata','ind.traineddata')};check_components(components)
     shutil.copy2(tess/'LICENSE',licenses/'tesseract.txt');shutil.copy2(lept/'leptonica-license.txt',licenses/'leptonica.txt')
