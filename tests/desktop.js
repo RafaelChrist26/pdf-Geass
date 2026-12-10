@@ -129,13 +129,20 @@
        const el=q('[data-id=find]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value);
        el.dispatchEvent(new Event('input',{bubbles:true}));await frame()
      };
-     const phrase=window.IG_OCR==='ind'?'hijau menyimpan':'green library';
-     // Before OCR the scan has no text layer: the phrase must not be found.
+     const phrase=window.IG_OCR==='ind'?'hijau menyimpan':'green library',native='Native page';
+     // Page 1 is a scan and page 2 is native text. Before OCR only the native page is searchable.
      await find(phrase);await deadline(()=>/^0/.test(q('output').textContent),'no hit in the scan');assert(!q('mark'),'scan must not highlight');
+     await find(native);await deadline(()=>q('output').textContent==='1/1'&&q('mark'),'native text on page 2 before OCR');await deadline(()=>q('footer').textContent.includes('2 / 2'),'native hit is on page 2');
      await find('');
      const language=q('[aria-label="OCR language"]');language.value=window.IG_OCR;language.dispatchEvent(new Event('change',{bubbles:true}));await frame();
      const t=performance.now();q('[aria-label="Save Searchable Copy"]').click();
-     await deadline(()=>q('footer').textContent.includes('Salinan OCR tersimpan'),'OCR publication');
+     await deadline(()=>q('footer').textContent.includes('Salinan OCR tersimpan')||q('footer').textContent.includes('belum terpasang'),'OCR outcome');
+     if(q('footer').textContent.includes('belum terpasang')){
+       // No recognizer for this language: clear reason, no file, no fallback to another language, and the button stays usable.
+       assert(q('footer').textContent.includes('Language.OCR'),'message must give the official install step');
+       assert(!q('[aria-label="Save Searchable Copy"]').disabled,'button must stay usable after a failure');
+       await report({outcome:'missing',message:q('footer').textContent.slice(0,400),ms:performance.now()-t});return;
+     }
      const ms=performance.now()-t;
      // A second save to the same destination is refused and leaves the copy alone.
      q('[aria-label="Save Searchable Copy"]').click();
@@ -147,7 +154,9 @@
      assert(document.activeElement===q('[data-id=find]'),'Ctrl+F focuses the find box');
      await find(phrase);
      await deadline(()=>q('output').textContent==='1/1'&&q('mark'),'phrase found in the searchable copy');
-     await deadline(()=>q('footer').textContent.includes('1 / 1'),'hit on page 1');
+     await deadline(()=>q('footer').textContent.includes('1 / 2'),'hit on page 1');
+     // The native page keeps exactly one copy of its text.
+     await find(native);await deadline(()=>q('output').textContent==='1/1'&&q('footer').textContent.includes('2 / 2'),'native text found once, on page 2');
      await report({ms,dpr:devicePixelRatio});return;
    }
    const input=q('[data-id=find]');

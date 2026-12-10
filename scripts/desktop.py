@@ -37,8 +37,8 @@ with tempfile.TemporaryDirectory() as d:
     ocr=next((l for l in ('eng','ind') if '--ocr-'+l in sys.argv),None)
     if ocr:
         sys.path.insert(0,str(ROOT/'tests/m4'))
-        from test_ocr import scan,render,search_hits,SENTENCES
-        data=scan(SENTENCES[ocr])
+        from test_ocr import scan,render,search_hits,SENTENCES,mixed,NATIVE
+        data=mixed(SENTENCES[ocr])  # page 1 scan, page 2 native text
     elif util in ('content-image','content-form'):
         sys.path.insert(0,str(ROOT/'tests/m7'))
         if util=='content-image':
@@ -108,6 +108,12 @@ with tempfile.TemporaryDirectory() as d:
         result=json.loads(report.read_text(encoding='utf-8'))
         if 'error' in result:raise RuntimeError(result['error'])
         if fixture.read_bytes()!=data:raise RuntimeError('source modified')
+        if ocr and result.get('outcome')=='missing':
+            # Windows only: the OS has no recognizer for this language. The UI said so; nothing may be published.
+            assert os.name=='nt','only Windows can lack a recognizer'
+            leftovers=sorted(x.name for x in Path(d).iterdir() if x.name not in (fixture.name,report.name))
+            assert leftovers==[],f'failed OCR left files behind: {leftovers}'
+            print('OCR_RECOGNIZER_MISSING_OK '+json.dumps(dict(lang=ocr,message=result.get('message'))));sys.exit(0)
         if util=='idle-win':
             raw=sampler.communicate(timeout=30)[0];assert sampler.returncode==0
             samples=[s for s in json.loads(raw) if result['start']<=s['time'] and s['end']<=result['stop'] and s['processes']>1]
@@ -181,13 +187,20 @@ with tempfile.TemporaryDirectory() as d:
         if ocr:
             dest=Path(d)/'annotated.pdf';out=dest.read_bytes()
             assert fixture.read_bytes()==data,'source scan changed'
-            assert render(out)[2]==render(data)[2]
+            norm=lambda s:' '.join(s.split())
+            for n in (0,1):assert render(out,n)[2]==render(data,n)[2],f'page {n+1} pixels changed'
             rows=json.loads(subprocess.check_output(['node',ROOT/'tests/m2/read-pages.mjs',dest]).decode().strip().splitlines()[-1])
-            texts=[rows[0]['text'],subprocess.check_output(['pdftotext',dest,'-']).decode()]
-            hits=search_hits(dest,SENTENCES[ocr])
-            assert hits==[1,1], f'PDF.js/Poppler find on saved GUI output: hits={hits} pdfjs={texts[0]!r} pdftotext={texts[1]!r}'
-            for s in texts:
-                assert SENTENCES[ocr] in ' '.join(s.split()),s
+            page_text=lambda f,n:norm(subprocess.check_output(['pdftotext','-f',str(n),'-l',str(n),f,'-']).decode())
+            # Source: the scan has no text layer; the native page has its own text exactly once.
+            assert page_text(fixture,1)=='' and page_text(fixture,2)==NATIVE
+            # Copy: OCR text only on the scan page (once); the native page gets no second copy.
+            for who,got in (('PDF.js',[norm(r['text']) for r in rows]),('Poppler',[page_text(dest,1),page_text(dest,2)])):
+                assert len(got)==2,(who,got)
+                assert got[0].count(SENTENCES[ocr])==1,f'{who} page 1: {got[0]!r}'
+                assert got[1]==NATIVE,f'{who} native page changed or duplicated: {got[1]!r}'
+            hits=search_hits(dest,SENTENCES[ocr],1)
+            assert hits==[1,1], f'PDF.js/Poppler find on saved GUI output: hits={hits} pages={[r["text"] for r in rows]!r}'
+            assert search_hits(dest,NATIVE,2)[1]==1 and search_hits(dest,NATIVE,1)[1]==0,'Poppler: native phrase belongs to page 2 only'
             print('OCR_TRIAL '+json.dumps(dict(lang=ocr,ms=result['ms'],fixture_bytes=len(data),out_bytes=len(out),pss_kib=max((s['pss_kib'] for s in samples),default=None))))
             sys.exit(0)
         if redact:
