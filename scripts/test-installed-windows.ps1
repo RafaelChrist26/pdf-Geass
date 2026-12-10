@@ -5,8 +5,13 @@ if (!$evergreen.Count) { throw 'System Evergreen pre-installation not establishe
 Write-Host "System WebView2 version(s) before install: $($evergreen -join ', ')"
 $installer = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*setup.exe)
 if ($installer.Count -ne 1) { throw 'Expected exactly one NSIS installer' }
-& 7z l $installer[0].FullName
+$listing = & 7z l -slt $installer[0].FullName
 if ($LASTEXITCODE -ne 0) { throw 'Cannot list NSIS archive' }
+$names = @($listing | Where-Object { $_ -like 'Path = *' } | ForEach-Object { $_.Substring(7) })
+if ($names.Count -lt 4) { throw 'Incomplete NSIS inventory' }
+if ($names | Where-Object { $_ -match '(?i)(^|[\\/])(MicrosoftEdgeWebView2.*\.exe|msedgewebview2\.exe|WebView2Loader\.dll)$' }) { throw 'Unexpected Microsoft runtime/loader payload' }
+Write-Host "NSIS_STATIC entries=$($names.Count) installer_sha256=$((Get-FileHash $installer[0].FullName).Hash)"
+$names | Where-Object { $_ -match '\.(dll|exe)$' -and ![IO.Path]::IsPathRooted($_) } | ForEach-Object { Write-Host "NSIS_BINARY $_" }
 
 # Use native separators: NSIS stripped the slash in RUNNER_TEMP/ig-installed.
 $requested = Join-Path $env:RUNNER_TEMP 'ig-installed'

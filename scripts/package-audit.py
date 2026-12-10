@@ -21,7 +21,8 @@ if __name__=='__main__':
         if resources.get(name)!=h or h not in catalog['texts']:raise ValueError('Offline notice mismatch: '+name)
     if sys.platform=='win32':
         booklet=(installed/'notices/InstallerNotices.txt').read_text(encoding='utf-8-sig')
-        for n in ['LICENSE.txt','NOTICE.txt']:
+        for n,expected in {'LICENSE.txt':'0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55','NOTICE.txt':'106423785c5b7eba0a8e61d1837f2132e9c828e20ad530f565d981c1df60dd90'}.items():
+            if resources.get('notices/product/webview2-sdk-1.0.3800.47/'+n)!=expected:raise ValueError('Changed SDK notice bytes')
             original=(installed/'notices/product/webview2-sdk-1.0.3800.47'/n).read_text(encoding='utf-8-sig')
             if original not in booklet:raise ValueError('Microsoft notice absent from installer booklet')
             if 'notices/product/webview2-sdk-1.0.3800.47/'+n not in catalog['files']:raise ValueError('No Microsoft '+n)
