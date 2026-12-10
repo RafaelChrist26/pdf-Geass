@@ -77,6 +77,125 @@ fn edit_block(d: &mut Document, p: ObjectId, e: &Edit) -> Result<()> {
     tj.operands[0] = Object::string_literal(e.value.as_bytes());
     write_stream(d, p, stream)
 }
+fn placement(d: &Document, p: ObjectId) -> Result<(Content, Vec<u8>)> {
+    let s = simple_stream(d, p)?;
+    let [save, cm, draw, restore] = s.operations.as_slice() else {
+        return Err("One isolated image required".into());
+    };
+    if [
+        save.operator.as_str(),
+        cm.operator.as_str(),
+        draw.operator.as_str(),
+        restore.operator.as_str(),
+    ] != ["q", "cm", "Do", "Q"]
+        || cm.operands.len() != 6
+        || draw.operands.len() != 1
+    {
+        return Err("Unsupported image placement".into());
+    }
+    let m = cm
+        .operands
+        .iter()
+        .map(Object::as_float)
+        .collect::<lopdf::Result<Vec<_>>>()?;
+    if !m.iter().all(|n| n.is_finite()) || m[0] <= 0. || m[3] <= 0. || m[1] != 0. || m[2] != 0. {
+        return Err("Only positive axis-aligned images supported".into());
+    }
+    let name = draw.operands[0].as_name()?.to_vec();
+    let res = resources(d, p)?;
+    let im = res
+        .get_deref(b"XObject", d)?
+        .as_dict()?
+        .get_deref(&name, d)?
+        .as_stream()?;
+    if im.dict.get(b"Subtype")?.as_name()? != b"Image" {
+        return Err("Not an image".into());
+    }
+    Ok((s, name))
+}
+pub fn image(mut docs: Vec<Document>, r: &Request) -> Result<Vec<u8>> {
+    use lopdf::content::Operation;
+    if docs.len() != if r.op == "image-replace" { 2 } else { 1 } {
+        return Err("Wrong input count".into());
+    }
+    let mut d = docs.remove(0);
+    let pages = d.get_pages();
+    let &[n] = r.pages.as_slice() else {
+        return Err("Choose one page".into());
+    };
+    let &p = pages.get(&n).ok_or("Missing page")?;
+    let (mut ops, name) = placement(&d, p)?;
+    if r.op == "image-replace" {
+        let other = &docs[0];
+        let pp = other.get_pages();
+        if pp.len() != 1 {
+            return Err("Replacement must be a single image page".into());
+        }
+        let p2 = pp[&1];
+        let (_, n2) = placement(other, p2)?;
+        let res2 = resources(other, p2)?;
+        let im = res2
+            .get_deref(b"XObject", other)?
+            .as_dict()?
+            .get_deref(&n2, other)?
+            .as_stream()?;
+        if im.dict.iter().any(|(k, _)| {
+            !matches!(
+                k.as_slice(),
+                b"Type"
+                    | b"Subtype"
+                    | b"Length"
+                    | b"ColorSpace"
+                    | b"Width"
+                    | b"Height"
+                    | b"BitsPerComponent"
+                    | b"Filter"
+            )
+        }) || !matches!(
+            im.dict.get(b"ColorSpace")?.as_name()?,
+            b"DeviceRGB" | b"DeviceGray"
+        ) || im.dict.get(b"BitsPerComponent")?.as_i64()? != 8
+            || im.dict.get(b"Width")?.as_i64()? <= 0
+            || im.dict.get(b"Height")?.as_i64()? <= 0
+            || (im.dict.has(b"Filter") && im.dict.get(b"Filter")?.as_name()? != b"FlateDecode")
+        {
+            return Err("Unsupported replacement image".into());
+        }
+        let mut res = resources(&d, p)?;
+        let mut xo = res.get_deref(b"XObject", &d)?.as_dict()?.clone();
+        xo.set(
+            name,
+            d.add_object(Stream::new(im.dict.clone(), im.content.clone())),
+        );
+        res.set("XObject", xo);
+        d.get_dictionary_mut(p)?.set("Resources", res);
+    } else {
+        let [x, y, rgt, top] = r.rect.ok_or("Missing rectangle")?;
+        if ![x, y, rgt, top]
+            .iter()
+            .all(|v| v.is_finite() && v.abs() < 1e6)
+            || rgt <= x
+            || top <= y
+        {
+            return Err("Invalid rectangle".into());
+        }
+        let (w, h) = (rgt - x, top - y);
+        if r.op == "image-place" {
+            ops.operations[1].operands = [w, 0., 0., h, x, y].map(Object::from).into();
+        } else {
+            ops.operations.splice(
+                1..1,
+                [
+                    Operation::new("re", [x, y, w, h].map(Object::from).into()),
+                    Operation::new("W", vec![]),
+                    Operation::new("n", vec![]),
+                ],
+            );
+        }
+        write_stream(&mut d, p, ops)?;
+    }
+    serialize(d, pages.len())
+}
 pub fn apply(mut d: Document, r: &Request) -> Result<Vec<u8>> {
     let pages = d.get_pages();
     let &[n] = r.pages.as_slice() else {

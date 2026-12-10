@@ -131,13 +131,24 @@ pub async fn page_copy(
     })
     .await?;
     let merge = edit.op == "merge";
+    let image = edit.op == "image-replace";
     let split = edit.op == "split";
     #[cfg(feature = "desktop-test")]
     let extra = std::env::var_os("IG_TEST_EXTRA").map(PathBuf::from);
     #[cfg(not(feature = "desktop-test"))]
     let extra: Option<PathBuf> = None;
-    let paths = if let Some(p) = extra.filter(|_| merge) {
+    let paths = if let Some(p) = extra.filter(|_| merge || image) {
         vec![p]
+    } else if image {
+        match rfd::AsyncFileDialog::new()
+            .add_filter("Image-only PDF", &["pdf"])
+            .set_title("Choose single image page PDF")
+            .pick_file()
+            .await
+        {
+            Some(f) => vec![f.path().to_owned()],
+            None => return Ok(None),
+        }
     } else if merge {
         match rfd::AsyncFileDialog::new()
             .add_filter("PDF", &["pdf"])

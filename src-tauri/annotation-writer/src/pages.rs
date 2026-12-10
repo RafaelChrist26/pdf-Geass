@@ -107,6 +107,12 @@ pub fn transform(request: &Request, inputs: Vec<Document>) -> Result<Vec<u8>> {
         }
         return crate::forms::apply(inputs.into_iter().next().unwrap(), request);
     }
+    if matches!(
+        request.op.as_str(),
+        "image-replace" | "image-crop" | "image-place"
+    ) {
+        return crate::content::image(inputs, request);
+    }
     if request.op == "edit-block" {
         let [doc]: [Document; 1] = inputs.try_into().map_err(|_| "Choose one PDF")?;
         return crate::content::apply(doc, request);
