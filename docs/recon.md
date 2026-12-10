@@ -85,9 +85,17 @@ Head `3a387e2`, turunan dari satu commit snapshot `35007dc`: [GUI Ubuntu 24.04](
 
 Enam tes worker pada CachyOS: salinan dengan Info, XMP, lampiran dan revisi lama dibanding kontrol kosong; ekstraksi lampiran Flate menolak stream terpotong dan ekspansi melampaui batas. Hanya ukuran/jumlah ditampilkan, bukan isi. PDF.js membaca bookmark dan label hasil edit; Poppler mempertahankan teks. Mematikan/menghidupkan OCG mengubah piksel kontrol Poppler. Dua balasan/status dilaporkan terkait komentar asal; PDF.js menghitung tiga anotasi. GUI lokal membuka palet Ctrl+K, memeriksa fixture salinan dan menemukan regex pada dua halaman. [Fixture panjang 1.001 halaman](benchmarks/m6-long-linux.md). Tidak menyatakan patuh WCAG atau aman berdasarkan nihil hit. [GUI Windows x64 pada d76a3cc](https://github.com/RafaelChrist26/pdf-Geass/actions/runs/48439016083/job/148785398951): dua proses baru dengan direktori profil WebView2 yang sama memulihkan pin, bahasa, tema dan shortcut; kontras tombol Preferences 9,98:1 / 9,13:1. Ini bukan pengujian semua kontrol atau akun Windows.
 
-## M7 — bukti lokal sebelum merge
+## M7 — bukti lokal dan gerbang native
 
-CachyOS x86-64: GUI menyimpan penggantian blok teks sederhana; PDF.js dan Poppler membaca **fern**, bukan **leaf**, di halaman tujuan. Delapan tes worker termasuk penggantian/placement/clip gambar dengan titik RGB kontrol, watermark/kop/kaki/Bates/stempel dan latar di belakang gambar, kalkulasi integer dan pertukaran field CSV/FDF. Nilai tak didukung gagal tanpa output. [Batas tiap operasi](m7-editing.md). Tidak membuktikan reflow, blok font kompleks, pemangkasan permanen atau dukungan semua FDF.
+[Desktop Ubuntu/Windows](https://github.com/RafaelChrist26/pdf-Geass/actions/runs/48444865500) dan [kedua writer](https://github.com/RafaelChrist26/pdf-Geass/actions/runs/48444865668) lulus pada `a8ffa87`. CachyOS x86-64: GUI menyimpan penggantian blok teks sederhana; PDF.js dan Poppler membaca **fern**, bukan **leaf**, di halaman tujuan. Delapan tes worker termasuk penggantian/placement/clip gambar dengan titik RGB kontrol, watermark/kop/kaki/Bates/stempel dan latar di belakang gambar, kalkulasi integer dan pertukaran field CSV/FDF. Nilai tak didukung gagal tanpa output. [Batas tiap operasi](m7-editing.md). Tidak membuktikan reflow, blok font kompleks, pemangkasan permanen atau dukungan semua FDF.
+
+## M8 — verifikasi integrasi lokal
+
+CachyOS x86-64: delapan tes CLI/struktur/paket berhasil menggunakan executable dari DEB yang **diekstrak**, bukan dipasang ke sistem. CLI menggabung/memisah/mengompresi, menolak tujuan lama, membuat stamp terbaca PDF.js, melaporkan batch campuran, menolak redaksi tanpa konfirmasi, dan menghasilkan salinan dengan teks kosong menurut Poppler. CLI OCR Inggris diperiksa lewat ekstraksi; pengujian pencarian frasa lintas reader tetap tes M4 terpisah. Paket sementara tidak diunggah.
+
+Pada GUI WebKitGTK, notice offline terbaca, sinyal struktur dilaporkan tanpa klaim PDF/UA, dan wizard sanitasi baru bekerja sesudah pemilihan eksplisit. PDF.js dan Poppler membaca teks salinan sanitasi dan Poppler mencantumkan lampiran semula. Tes GUI tambahan memeriksa perubahan dua titik RGB gambar, nilai field hasil kalkulasi, dan stamp asli dengan render berbeda. [Batas aksesibilitas](accessibility-scope.md) · [CLI](cli.md).
+
+Uji integrasi [native dua OS](https://github.com/RafaelChrist26/pdf-Geass/actions/runs/48450283821) pada `e8eb125` kemudian memeriksa CLI dari DEB dan NSIS **terpasang**, bukan sekadar ekstraksi, serta GUI aktual pada masing-masing OS. [Jumlah file/notice, hash, dan jangkauan sampel idle](overnight-report.md). Belum ada uji interaktif installer, mesin tanpa Evergreen, atau izin distribusi.
 
 ## Gerbang berikutnya
 

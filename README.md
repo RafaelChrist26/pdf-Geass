@@ -6,6 +6,10 @@ OCR tersedia hanya di Linux x86-64. **OCR Windows, tanda tangan PAdES, dan simpa
 
 Proyek independen ini tidak berafiliasi dengan atau didukung oleh Tracker Software maupun PDF-XChange. Kode proyek berlisensi Apache-2.0; komponen pihak ketiga mengikuti lisensi masing-masing. Stack: React/TypeScript, Tauri 2/Rust dan PDFium dalam proses worker terpisah. Worker C++ kecil memakai header publik SDK langsung agar tidak menduplikasi deklarasi FFI; broker dan dialog tetap dikelola Rust.
 
+**English:** Source-only pre-release, no official installer. Windows OCR, PAdES signatures and in-place saves remain disabled. Save to a new filename. [Review and verification limits](docs/recon.md) · [content editing (EN/ID)](docs/m7-editing.md) · [CLI examples (EN/ID)](docs/cli.md) · [overnight status](docs/overnight-report.md). Do not attach private documents to bug reports.
+
+**Indonesia:** Ctrl+K membuka palet utilitas. **About** menampilkan notice terpasang secara offline; daftar notice bukan izin distribusi. NSIS pengujian lokal memerlukan WebView2 Evergreen yang sudah terpasang dan tidak mengambil bootstrapper. Tidak ada updater aplikasi atau telemetri yang dikonfigurasi. Perilaku jaringan runtime sistem berbeda dari kode aplikasi.
+
 ## Prasyarat Linux x86-64
 
 Perlu Node.js **22.13+** (atau LTS yang lebih baru) dengan npm, Rust/Cargo **stable** yang mendukung Cargo.lock, Python ≥3.12, CMake, compiler C++, WebKitGTK 4.1, Xvfb dan xauth. Periksa `node -v; cargo -V; python3 --version`. Untuk Cargo langsung pada checkout baru, jalankan `python3 scripts/prepare_font.py` lebih dahulu (Roboto terpin dan diverifikasi; font tidak dilacak Git). `scripts/runtime.py` dan `scripts/test-g2.sh` sudah menjalankan langkah ini. Mesin build pertama perlu internet untuk registry, SDK PDFium terverifikasi SHA-256 serta alat bundling; viewer terpasang bekerja lokal.

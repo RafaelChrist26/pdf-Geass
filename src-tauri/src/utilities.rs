@@ -154,14 +154,18 @@ fn media(
     }
     publish(tmp, target)
 }
-fn batch_one(src: PathBuf, dir: &Path, runtime: &Path) -> Result<String> {
+fn batch_one(src: PathBuf, dir: &Path, runtime: &Path, sanitize: bool) -> Result<String> {
     let store = Store::default();
     open(src.clone(), runtime.into(), store.clone())?;
     let mut g = store.0.lock().map_err(|_| "Sesi batch")?;
     let s = g.as_mut().ok_or("Sesi batch hilang")?;
     permit(s)?;
     let mut name = src.file_stem().ok_or("Nama input")?.to_os_string();
-    name.push(".compressed.pdf");
+    name.push(if sanitize {
+        ".sanitized.pdf"
+    } else {
+        ".compressed.pdf"
+    });
     let target = dir.join(name);
     if target.try_exists().map_err(|_| "Tujuan gagal")? {
         return Err(format!("Sudah ada: {}", target.display()));
@@ -169,7 +173,12 @@ fn batch_one(src: PathBuf, dir: &Path, runtime: &Path) -> Result<String> {
     let tmp = page_copy::candidate(
         runtime,
         &[s.source.clone()],
-        &page_copy::Edit::compression(),
+        &if sanitize {
+            serde_json::from_value(serde_json::json!({"op":"sanitize","pages":[]}))
+                .map_err(|_| "Invalid recipe")?
+        } else {
+            page_copy::Edit::compression()
+        },
         dir,
     )?;
     publish(tmp, &target)
@@ -187,8 +196,8 @@ pub async fn utility(
         .resource_dir()
         .map_err(|_| "Lokasi runtime")?
         .join("runtime");
-    if op == "import" || op == "batch" {
-        let batch = op == "batch";
+    if matches!(op.as_str(), "import" | "batch" | "batch-sanitize") {
+        let batch = op != "import";
         let Some(paths) = inputs(if batch { "pdf" } else { "png" }, batch).await else {
             return Ok(None);
         };
@@ -203,10 +212,12 @@ pub async fn utility(
                 let mut lines = vec![];
                 for p in paths {
                     let source = p.display().to_string();
-                    lines.push(match batch_one(p, &target, &runtime) {
-                        Ok(to) => format!("{source}: OK — {to}"),
-                        Err(e) => format!("{source}: Gagal — {e}"),
-                    })
+                    lines.push(
+                        match batch_one(p, &target, &runtime, op == "batch-sanitize") {
+                            Ok(to) => format!("{source}: OK — {to}"),
+                            Err(e) => format!("{source}: Gagal — {e}"),
+                        },
+                    )
                 }
                 return Ok(Some(lines.join("\n")));
             }

@@ -2,6 +2,7 @@ import {createContext,useContext} from 'react';
 import type {Lang} from './preferences';
 export const Locale=createContext<Lang>('mixed');
 const id:Record<string,string>={
+ 'Batch wizard':'Panduan proses massal','Recipe':'Resep','Save recipe':'Simpan resep','Review batch':'Tinjau proses','Choose files':'Pilih berkas','Back':'Kembali','About':'Tentang','PDF structure check':'Pemeriksaan struktur PDF','Check PDF accessibility':'Periksa aksesibilitas PDF','Offline notices':'Pemberitahuan lisensi luring','License file':'Berkas lisensi',
  'Export Comments JSON':'Ekspor komentar JSON','Title or prefix':'Judul atau awalan','Reply':'Balasan','Review state':'Status ulasan','Index (starts at 1)':'Indeks (mulai 1)','Bookmark-add':'Tambah bookmark','Bookmark-edit':'Ubah bookmark','Bookmark-delete':'Hapus bookmark','Page-label':'Label halaman','Layer-on':'Aktifkan layer','Layer-off':'Matikan layer','Comment-reply':'Balas komentar','Comment-status':'Status komentar',
  'Commands':'Perintah','Filter commands':'Saring perintah','Pattern':'Pola','Compare Native Text':'Bandingkan teks asli','Verify Redaction':'Periksa salinan redaksi','Regex Search':'Cari dengan regex','Search Folder':'Cari di folder',
  'Open':'Buka','Open with Password':'Buka dengan sandi','Password':'Sandi','Cancel':'Batal','Choose PDF':'Pilih PDF','Zoom out':'Perkecil','Zoom in':'Perbesar','Fit width':'Pas lebar','Fit page':'Pas halaman','Find text':'Cari teks','Search':'Pencarian','Next result':'Hasil berikutnya','Previous result':'Hasil sebelumnya','Ready':'Siap','Searching…':'Mencari…','0 hits':'0 hasil','Thumbnails':'Miniatur','Page':'Halaman',
@@ -12,6 +13,9 @@ const id:Record<string,string>={
  'Utilities':'Utilitas','Import PNG as PDF':'Impor PNG menjadi PDF','Export Page as PNG':'Ekspor halaman menjadi PNG','Export Text':'Ekspor teks','Export PDF/A Candidate':'Ekspor kandidat PDF/A','Compare PDFs':'Bandingkan PDF','Batch Compress':'Kompresi massal','Preferences':'Preferensi','Language':'Bahasa','Theme':'Tema','Light':'Terang','Dark':'Gelap','Quick toolbar':'Toolbar cepat','Shortcut':'Pintasan','None':'Tidak ada','Restore defaults':'Pulihkan bawaan','Close':'Tutup','Run':'Jalankan','Page operation':'Operasi halaman','Annotation tool':'Alat anotasi','Form operation':'Operasi formulir','Field type':'Jenis field','Rotation':'Rotasi','Zoom':'Perbesaran'
 };
 const english:Record<string,string>={
+ 'Pemeriksaan struktur dasar, bukan pengesahan PDF/UA atau jaminan urutan baca.':'Basic structure check, not PDF/UA validation or proof of reading order.',
+ 'Pilih hingga 16 PDF, lalu folder tujuan. Sumber dan tujuan yang sudah ada tidak ditimpa. Tidak ada file yang diproses otomatis.':'Choose up to 16 PDFs, then an output folder. Sources and existing outputs are not overwritten. Files never run automatically.',
+ 'Bukan redaksi. Isi dokumen dan lampiran tetap ada.':'Not redaction. Document content and attachments remain.',
  'Pilih PDF satu halaman dengan satu gambar RGB/gray sederhana.':'Choose a single-page PDF containing one simple RGB/gray image.',
  'Hanya blok teks sederhana. Kotak teks adalah anotasi terpisah; bukan pengganti atau redaksi.':'Simple text blocks only. A text box adds an annotation; it does not replace or redact existing text.',
  'Kiri, atas, kanan, bawah dalam persen halaman tampak':'Left, top, right, bottom in percent of visible page',

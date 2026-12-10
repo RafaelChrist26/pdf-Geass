@@ -1,0 +1,2 @@
+# Preserve upstream notice bytes (including significant EOFs/line endings) for hash checks.
+docs/licenses/** -text whitespace=-trailing-space

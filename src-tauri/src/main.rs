@@ -1,3 +1,6 @@
+mod cli;
+mod reports;
+use reports::{offline_notices, pdf_accessibility};
 mod ocr_copy;
 mod page_copy;
 mod privacy;
@@ -295,6 +298,9 @@ fn test_report(app: tauri::AppHandle, result: serde_json::Value) -> Result<()> {
     Ok(())
 }
 fn main() {
+    if std::env::args_os().len() > 1 {
+        std::process::exit(cli::run());
+    }
     let builder = tauri::Builder::default().manage(Store::default());
     #[cfg(feature = "desktop-test")]
     let builder = builder
@@ -326,6 +332,8 @@ fn main() {
             tile,
             find_text,
             utility,
+            offline_notices,
+            pdf_accessibility,
             verify_redaction, search_native,
             test_report,
             ocr_copy,
@@ -340,6 +348,8 @@ fn main() {
         verify_redaction,
         search_native,
         utility,
+        offline_notices,
+        pdf_accessibility,
         open_pdf,
         ocr_copy,
         redact_copy,

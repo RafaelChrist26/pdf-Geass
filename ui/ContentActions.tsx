@@ -20,7 +20,7 @@ export function ContentActions({id,page,disabled,box,work,notice,error}:{id:numb
  {(op==='edit-block'||calc)&&<label>{t(calc?'Field name':'Exact original block')}<input data-content="original" value={original} onChange={e=>A(e.target.value)}/></label>}
  {!img&&!data&&<label>{t(calc?'Integer expression':op==='background'?'Color (RRGGBB)':'Text')}<input data-content="value" value={value} onChange={e=>V(e.target.value)} placeholder={calc?'Units * Rate':undefined}/></label>}
  {calc&&<><label>{t('Minimum')}<input type="number" value={lo} onChange={e=>L(e.target.value)}/></label><label>{t('Maximum')}<input type="number" value={hi} onChange={e=>H(e.target.value)}/></label></>}
- {(op==='image-place'||op==='image-crop')&&<label>{t('Rectangle (points)')}<input placeholder="left,bottom,right,top" value={rect} onChange={e=>R(e.target.value)}/></label>}
+ {(op==='image-place'||op==='image-crop')&&<label>{t('Rectangle (points)')}<input data-content="rect" placeholder="left,bottom,right,top" value={rect} onChange={e=>R(e.target.value)}/></label>}
  {op==='image-replace'&&<p>{h('Pilih PDF satu halaman dengan satu gambar RGB/gray sederhana.')}</p>}
  {op==='edit-block'&&<><p>{h('Hanya blok teks sederhana. Kotak teks adalah anotasi terpisah; bukan pengganti atau redaksi.')}</p><button onClick={box}>{t('Add Text Box')}</button></>}
  <button data-content="save" onClick={save}>{t('Save new copy')}</button></fieldset>

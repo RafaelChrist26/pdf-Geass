@@ -1,0 +1,17 @@
+name: Bug / Laporan masalah
+description: Report with synthetic data only. Use private reporting for security issues.
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduce / Langkah (synthetic fixture only)
+      description: Do not attach real documents, private paths, passwords, crash dumps or credentials.
+    validations: { required: true }
+  - type: input
+    id: build
+    attributes: { label: OS, architecture and source commit }
+    validations: { required: true }
+  - type: textarea
+    id: outcome
+    attributes: { label: Expected vs observed / Hasil yang diharapkan dan aktual }
+    validations: { required: true }

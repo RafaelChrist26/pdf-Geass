@@ -1,4 +1,5 @@
 //! G2 candidate writer. Not invoked by the desktop application.
+pub mod accessibility;
 pub mod content;
 pub mod decorations;
 pub mod exchange;

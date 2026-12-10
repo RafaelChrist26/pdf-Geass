@@ -1,9 +1,17 @@
 # Test the installed product, not Tauri's staging directory.
 $ErrorActionPreference = 'Stop'
+$evergreen = @(Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe" -ErrorAction SilentlyContinue | ForEach-Object { $_.VersionInfo.ProductVersion } | Sort-Object -Unique)
+if (!$evergreen.Count) { throw 'System Evergreen pre-installation not established; installer does not fetch it' }
+Write-Host "System WebView2 version(s) before install: $($evergreen -join ', ')"
 $installer = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*setup.exe)
 if ($installer.Count -ne 1) { throw 'Expected exactly one NSIS installer' }
-& 7z l $installer[0].FullName
+$listing = & 7z l -slt $installer[0].FullName
 if ($LASTEXITCODE -ne 0) { throw 'Cannot list NSIS archive' }
+$names = @($listing | Where-Object { $_ -like 'Path = *' } | ForEach-Object { $_.Substring(7) })
+if ($names.Count -lt 4) { throw 'Incomplete NSIS inventory' }
+if ($names | Where-Object { $_ -match '(?i)(^|[\\/])(MicrosoftEdgeWebView2.*\.exe|msedgewebview2\.exe|WebView2Loader\.dll)$' }) { throw 'Unexpected Microsoft runtime/loader payload' }
+Write-Host "NSIS_STATIC entries=$($names.Count) installer_sha256=$((Get-FileHash $installer[0].FullName).Hash)"
+$names | Where-Object { $_ -match '\.(dll|exe)$' -and ![IO.Path]::IsPathRooted($_) } | ForEach-Object { Write-Host "NSIS_BINARY $_" }
 
 # Use native separators: NSIS stripped the slash in RUNNER_TEMP/ig-installed.
 $requested = Join-Path $env:RUNNER_TEMP 'ig-installed'
@@ -38,8 +46,22 @@ foreach ($name in 'immergreen-pdf.exe', 'runtime\ig-worker.exe', 'runtime\ig-wri
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing required installed file: $file" }
     Write-Host "$name SHA256=$((Get-FileHash -LiteralPath $file).Hash)"
 }
+$vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+$dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+foreach ($bin in Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object Extension -in '.dll','.exe') {
+    $raw = & $dumpbin /nologo /dependents $bin.FullName
+    if ($LASTEXITCODE) { throw 'Could not inventory installed PE imports' }
+    $imports = @($raw | Where-Object { $_ -match '^\s*[\w.-]+\.dll\s*$' } | ForEach-Object { $_.Trim() } | Sort-Object -Unique)
+    Write-Host "INSTALLED_PE $($bin.Name): $($imports -join ', ')"
+}
+python scripts/package-audit.py src-tauri/runtime $env:IG_RUNTIME $root
+if ($LASTEXITCODE -ne 0) { throw 'Installed package inventory failed' }
 python scripts/ocr_audit.py --windows-no-ocr $env:IG_RUNTIME
 if ($LASTEXITCODE -ne 0) { throw 'Unexpected files in installed Windows runtime (OCR deferred)' }
 Write-Host "Testing installed worker: $env:IG_RUNTIME\ig-worker.exe"
 python -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw 'Installed worker tests failed' }
+$env:IG_DESKTOP_BINARY = Join-Path $root 'immergreen-pdf.exe'
+python -m unittest discover -s tests/m8 -v
+if ($LASTEXITCODE -ne 0) { throw 'Installed CLI/package checks failed' }
+Remove-Item Env:IG_DESKTOP_BINARY

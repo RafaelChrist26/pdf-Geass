@@ -62,19 +62,30 @@ pub async fn ocr_copy(
     if !cfg!(target_os = "linux") {
         return Err("OCR Windows: ditunda".into());
     }
-    if lang != "eng" && lang != "ind" {
-        return Err("Pilih bahasa Inggris atau Indonesia".into());
-    }
     let Some(path) = super::page_copy::destination(false, "Searchable copy.pdf").await else {
         return Ok(None);
     };
+    ocr_to(state.inner().clone(), id, lang, path).await
+}
+pub(super) async fn ocr_to(
+    store: Store,
+    id: u32,
+    lang: String,
+    path: std::path::PathBuf,
+) -> Result<Option<String>> {
+    if !cfg!(target_os = "linux") {
+        return Err("OCR Windows: ditunda".into());
+    }
+    if lang != "eng" && lang != "ind" {
+        return Err("Pilih bahasa Inggris atau Indonesia".into());
+    }
     if path
         .try_exists()
         .map_err(|_| "Tujuan tidak dapat diperiksa")?
     {
         return Err("Pilih nama baru".into());
     }
-    let (source, runtime, layers) = with_session(state.inner().clone(), id, move |s| {
+    let (source, runtime, layers) = with_session(store, id, move |s| {
         writeln!(s.input, "permit 0").map_err(|_| "Worker terputus")?;
         if s.line()? != "1" {
             return Err("OCR dokumen rusak, terenkripsi atau bertanda tangan ditolak".into());

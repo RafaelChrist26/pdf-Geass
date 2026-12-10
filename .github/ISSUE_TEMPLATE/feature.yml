@@ -1,0 +1,11 @@
+name: Feature / Usulan
+description: Describe a workflow, without private files or proprietary assets.
+body:
+  - type: textarea
+    id: goal
+    attributes: { label: User goal / Tujuan penggunaan }
+    validations: { required: true }
+  - type: textarea
+    id: proof
+    attributes: { label: Observable acceptance test / Kriteria uji }
+    validations: { required: true }

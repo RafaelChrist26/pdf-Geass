@@ -39,12 +39,35 @@
      }
      await report({profile:window.IG_UTILITY,ratio});return
    }
+   if(window.IG_UTILITY==='idle'||window.IG_UTILITY==='idle-win'){
+     const start=Date.now();await sleep(10000);
+     assert(q('header button')&&!q('canvas'),'idle with no document');await report({start,stop:Date.now()});return
+   }
    const result={dpr:devicePixelRatio,open:[],miss:[],hit:[],zoom:[],pan:[],openedAt:Date.now()};
    const start=performance.now();open();await ready(1);result.open.push(performance.now()-start);
    if(navigator.userAgent.includes('Windows NT')){
      assert(!q('[aria-label="Save Searchable Copy"]') && document.body.innerText.includes('OCR Windows: ditunda.'),'Windows OCR must not be available');
      const err=await window.__TAURI_INTERNALS__.invoke('ocr_copy',{id:0,lang:'eng'}).then(()=>'',String);
      assert(err.includes('OCR Windows: ditunda'),'direct command must fail before picker');
+   }
+   if(window.IG_UTILITY==='offline'){
+     q('[data-info=about]').click();await deadline(()=>q('dialog[open] pre'),'offline notices');
+     const select=q('dialog[open] select');const name=navigator.userAgent.includes('Windows NT')?'notices/product/webview2-sdk-1.0.3800.47/LICENSE.txt':'notices/product/LICENSE';
+     select.value=name;select.dispatchEvent(new Event('change',{bubbles:true}));await frame();assert(q('dialog[open] pre').textContent.length>700,'license readable without network');
+     q('dialog[open] button').click();q('[data-info=access]').click();await deadline(()=>q('dialog[open] dl'),'access check');assert(q('dialog[open]').textContent.includes('pdf_ua_verifiedfalse'),'not a PDF/UA certificate');q('dialog[open] button').click();
+     q('[data-batch=wizard]').click();const s=q('[data-batch=op]');s.value='sanitize';s.dispatchEvent(new Event('change',{bubbles:true}));await frame();
+     all('dialog[open] button').find(b=>b.textContent==='Save recipe').click();q('[data-batch=wizard]').click();assert(q('[data-batch=op]').value==='sanitize','restored saved recipe');
+     all('dialog[open] button').find(b=>b.textContent==='Review batch').click();await frame();all('dialog[open] button').find(b=>b.textContent==='Choose files').click();
+     await deadline(()=>q('footer').textContent.includes('marked.sanitized.pdf'),'explicit batch execution');
+     await report({ms:0});return
+   }
+   if(['content-image','content-form','content-stamp'].includes(window.IG_UTILITY)){
+     const op={'content-image':'image-place','content-form':'calculate','content-stamp':'stamp'}[window.IG_UTILITY];
+     const sel=q('[data-content=op]');sel.value=op;sel.dispatchEvent(new Event('change',{bubbles:true}));await frame();
+     for(const [field,v] of op==='image-place'?[['rect','6,2,10,8']]:op==='calculate'?[['original','Total'],['value','Units * Rate']]:[['value','Review']]){
+       const el=q('[data-content='+field+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));await frame()
+     }
+     q('[data-content=save]').click();await deadline(()=>q('footer').textContent.endsWith('result.pdf'),'content output');await report({ms:0});return
    }
    if(window.IG_UTILITY==='content'){
      page(2);await ready(2);
@@ -144,8 +167,8 @@
          for(const pt of coordinates){fire('pointerdown',pt);fire('pointerup',pt);await frame()}
          el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
        }else{
-         fire('pointerdown',coordinates[0]);for(const pt of coordinates.slice(1)){fire('pointermove',pt);await frame()}
-         fire('pointerup',coordinates.at(-1));
+         fire('pointerdown',coordinates[0]);const after=el.getBoundingClientRect();assert(Math.abs(after.top-b.top)<1&&Math.abs(after.left-b.left)<1,'page moved during pointer focus: '+kind+' dy='+Math.round(after.top-b.top));for(const pt of coordinates.slice(1)){fire('pointermove',pt);await frame()}
+         const end=el.getBoundingClientRect();assert(Math.abs(end.top-b.top)<1&&Math.abs(end.left-b.left)<1,'page moved before pointer up: '+kind+' dy='+Math.round(end.top-b.top));fire('pointerup',coordinates.at(-1));
        }
        await deadline(()=>q('[data-annotation="'+kind+'"]'),kind);
      };

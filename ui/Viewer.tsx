@@ -11,6 +11,8 @@ import {SearchBar,type Hit} from './SearchBar';
 import {Thumbnails} from './Thumbnails';
 import {tools,initial,append,undo,redo,saved,dirty,type Tool,type Mark} from './history';
 import {FormActions} from './FormActions';
+import {BatchWizard} from './BatchWizard';
+import {InfoPanel} from './InfoPanel';
 import {ContentActions} from './ContentActions';
 import {PageActions} from './PageActions';
 import {PrivacyPanel,type Mask} from './PrivacyPanel';
@@ -46,7 +48,7 @@ function Viewer({profile,change}:{profile:Profile;change:(p:Profile)=>void}) {
     <button aria-label={t('Zoom out')} title={h('Perkecil')} disabled={!doc} onClick={()=>Z(z=>stepZoom(z,-1))}>−</button>
     <select aria-label={t('Zoom')} disabled={!doc} value={zoom} onChange={e=>Z(e.target.value==='page'||e.target.value==='width'?e.target.value:Number(e.target.value))}>
       {[.25,.5,.75,1,1.25,1.5,2,3,4].map(z=><option key={z} value={z}>{100*z}%</option>)}<option value="width">{t('Fit width')}</option><option value="page">{t('Fit page')}</option></select>
-    <button aria-label={t('Zoom in')} title={h('Perbesar')} disabled={!doc} onClick={()=>Z(z=>stepZoom(z,1))}>+</button>{doc && <SearchBar key={doc.id} {...doc} select={select}/>}</header><UtilityBar profile={profile} change={change} id={doc?.id} page={page} disabled={busy||hist.current.length>0||!!masks.length} work={setBusy} notice={N} error={setError}/>
+    <button aria-label={t('Zoom in')} title={h('Perbesar')} disabled={!doc} onClick={()=>Z(z=>stepZoom(z,1))}>+</button>{doc && <SearchBar key={doc.id} {...doc} select={select}/>}<InfoPanel id={doc?.id} disabled={busy} error={setError}/></header><BatchWizard disabled={busy||hist.current.length>0||!!masks.length} work={setBusy} notice={N} error={setError}/><UtilityBar profile={profile} change={change} id={doc?.id} page={page} disabled={busy||hist.current.length>0||!!masks.length} work={setBusy} notice={N} error={setError}/>
     {doc&&<nav aria-label={t('Annotations')}><label>{t('Tool')} <select aria-label={t('Annotation tool')} disabled={busy||!!masks.length} value={tool} onChange={e=>T(e.target.value as Tool)}>{tools.map(k=><option value={k} key={k}>{t(k==='Text'?'Sticky note':k==='FreeText'?'Text box':k==='Ink'?'Pencil':k)}</option>)}</select></label>
     <button aria-label={t('Undo')} title={h('Urungkan anotasi')} disabled={busy||!hist.past.length} onClick={()=>{history(undo);N('')}}>{t('Undo')}</button>
     <button aria-label={t('Redo')} title={h('Ulangi anotasi')} disabled={busy||!hist.future.length} onClick={()=>{history(redo);N('')}}>{t('Redo')}</button>

@@ -47,7 +47,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev xvfb xauth dbus-x11 libpoppler-private-dev poppler-utils
+          sudo apt-get install -y strace libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev xvfb xauth dbus-x11 libpoppler-private-dev poppler-utils
           mkdir -p .cache/m2
           c++ -std=c++20 tests/m2/g2/read.cpp $(pkg-config --cflags --libs poppler) -o .cache/m2/g2-read
           IG_INTEROP=1 ./scripts/test-m1.sh
@@ -98,7 +98,7 @@ jobs:
             if ($LASTEXITCODE) { exit 1 }
           }
           Remove-Item Env:WEBVIEW2_USER_DATA_FOLDER
-          foreach ($u in 'content','review','compareText','import','png','text','archive','compare-same','compare-changed','batch','prefs') {
+          foreach ($u in 'offline','idle-win','content-image','content-form','content-stamp','content','review','compareText','import','png','text','archive','compare-same','compare-changed','batch','prefs') {
             python scripts/desktop.py "--utility=$u"
             if ($LASTEXITCODE) { exit 1 }
           }
