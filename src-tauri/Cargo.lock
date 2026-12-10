@@ -1796,6 +1796,7 @@ name = "immergreen-pdf"
 version = "0.1.0"
 dependencies = [
  "ig-annotation-writer",
+ "regex",
  "rfd",
  "serde",
  "serde_json",

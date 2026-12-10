@@ -8,7 +8,7 @@ use std::{
 use tauri::Manager;
 use tempfile::NamedTempFile;
 
-async fn inputs(ext: &str, multi: bool) -> Option<Vec<PathBuf>> {
+pub(super) async fn inputs(ext: &str, multi: bool) -> Option<Vec<PathBuf>> {
     #[cfg(feature = "desktop-test")]
     if let Ok(s) = std::env::var("IG_TEST_INPUTS") {
         return serde_json::from_str(&s).ok();
@@ -40,7 +40,7 @@ async fn dest(name: &str, folder: bool) -> Option<PathBuf> {
     })
     .map(|f| f.path().into())
 }
-fn permit(s: &mut Session) -> Result<()> {
+pub(super) fn permit(s: &mut Session) -> Result<()> {
     writeln!(s.input, "permit 0").map_err(|_| "Worker terputus")?;
     if s.line()? != "1" {
         return Err("PDF rusak, terenkripsi atau bertanda tangan ditolak".into());
@@ -62,27 +62,31 @@ fn pixels(s: &mut Session, page: u32) -> Result<(Dimensions, Vec<u8>)> {
     s.out.read_exact(&mut b).map_err(|_| "Raster terpotong")?;
     Ok((dims, b))
 }
+pub(super) fn page_text(s: &mut Session, page: u32) -> Result<String> {
+    writeln!(s.input, "text {page}").map_err(|_| "Worker terputus")?;
+    let n = s
+        .line()?
+        .parse::<usize>()
+        .map_err(|_| "Frame teks tidak valid")?;
+    if n % 2 != 0 || n > 4 * 1024 * 1024 {
+        return Err("Frame teks terlalu besar".into());
+    }
+    let mut bytes = vec![0; n];
+    s.out.read_exact(&mut bytes).map_err(|_| "Teks terpotong")?;
+    let word = String::from_utf16(
+        &bytes
+            .chunks_exact(2)
+            .map(|v| u16::from_le_bytes([v[0], v[1]]))
+            .collect::<Vec<_>>(),
+    )
+    .map_err(|_| "UTF-16 tidak valid")?;
+    Ok(word)
+}
 fn text(s: &mut Session) -> Result<Vec<u8>> {
     let mut all = String::new();
     let mut any = false;
     for page in 0..s.pages {
-        writeln!(s.input, "text {page}").map_err(|_| "Worker terputus")?;
-        let n = s
-            .line()?
-            .parse::<usize>()
-            .map_err(|_| "Frame teks tidak valid")?;
-        if n % 2 != 0 || n > 4 * 1024 * 1024 {
-            return Err("Frame teks terlalu besar".into());
-        }
-        let mut bytes = vec![0; n];
-        s.out.read_exact(&mut bytes).map_err(|_| "Teks terpotong")?;
-        let word = String::from_utf16(
-            &bytes
-                .chunks_exact(2)
-                .map(|v| u16::from_le_bytes([v[0], v[1]]))
-                .collect::<Vec<_>>(),
-        )
-        .map_err(|_| "UTF-16 tidak valid")?;
+        let word = page_text(s, page)?;
         any |= !word.trim().is_empty();
         if page > 0 {
             all.push_str("\n\x0c\n")
@@ -216,7 +220,7 @@ pub async fn utility(
         .map_err(|_| "Operasi media gagal")?;
     }
     let id = id.ok_or("Buka dokumen")?;
-    if op == "compare" {
+    if op == "compare" || op == "compareText" {
         let Some(paths) = inputs("pdf", false).await else {
             return Ok(None);
         };
@@ -235,6 +239,18 @@ pub async fn utility(
                     changed.push(p + 1);
                     continue;
                 }
+                if op == "compareText" {
+                    let a = page_text(s, p)?;
+                    let c = page_text(b, p)?;
+                    total += (a.len() + c.len()) as u64;
+                    if total > 16 << 20 {
+                        return Err("Batas compare teks 16 MiB".into());
+                    }
+                    if a != c {
+                        changed.push(p + 1)
+                    }
+                    continue;
+                }
                 let a = pixels(s, p)?;
                 let c = pixels(b, p)?;
                 total += (a.1.len() + c.1.len()) as u64;
@@ -245,11 +261,20 @@ pub async fn utility(
                     changed.push(p + 1)
                 }
             }
+            let mode = if op == "compareText" {
+                "teks asli"
+            } else {
+                "144 dpi"
+            };
             Ok(Some(if changed.is_empty() {
-                "Identik pada raster 144 dpi".into()
+                if op == "compareText" {
+                    "Identik pada teks asli".into()
+                } else {
+                    "Identik pada raster 144 dpi".into()
+                }
             } else {
                 format!(
-                    "Halaman berbeda (144 dpi): {}",
+                    "Halaman berbeda ({mode}): {}",
                     changed
                         .iter()
                         .map(u32::to_string)

@@ -1,6 +1,10 @@
 mod ocr_copy;
 mod page_copy;
 mod privacy;
+mod review;
+use review::{search_native, verify_redaction};
+#[cfg(test)]
+mod review_tests;
 use ocr_copy::ocr_copy;
 mod save;
 mod utilities;
@@ -322,6 +326,7 @@ fn main() {
             tile,
             find_text,
             utility,
+            verify_redaction, search_native,
             test_report,
             ocr_copy,
             redact_copy,
@@ -332,6 +337,8 @@ fn main() {
         ]);
     #[cfg(not(feature = "desktop-test"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
+        verify_redaction,
+        search_native,
         utility,
         open_pdf,
         ocr_copy,
