@@ -47,11 +47,11 @@ with tempfile.TemporaryDirectory() as tmp:
         def find(name,role=None,focused=False):
             return next((v for v in tree(a) if v.get_name()==name and (not role or v.get_role_name()==role) and (not focused or v.get_state_set().contains(Atspi.StateType.FOCUSED))),None)
         until(lambda:any(v.get_name().strip()=='Open' and v.get_role()==Atspi.Role.PUSH_BUTTON for v in tree(a)),'Open button has no accessible name/role')
-        key('ctrl+k');until(lambda:find('Commands','dialog'),'Command dialog not exposed')
+        key('ctrl+shift+p');until(lambda:find('Commands','dialog'),'Command dialog not exposed')
         until(lambda:find('Filter commands',focused=True),'No accessible focus in palette')
         key('Tab');until(lambda:any(v.get_state_set().contains(Atspi.StateType.FOCUSED) and v.get_role()==Atspi.Role.PUSH_BUTTON for v in tree(a)),'Tab did not reach action')
-        key('Escape');until(lambda:not find('Commands','dialog'),'Escape did not dismiss modal');key('ctrl+k');until(lambda:find('Filter commands',focused=True),'Cannot re-enter palette')
-        print('NATIVE_A11Y: Open name/role; Ctrl+K dialog, focused filter, Tab action, Escape and re-entry passed on the private Linux display.')
+        key('Escape');until(lambda:not find('Commands','dialog'),'Escape did not dismiss modal');key('ctrl+shift+p');until(lambda:find('Filter commands',focused=True),'Cannot re-enter palette')
+        print('NATIVE_A11Y: Open name/role; Ctrl+Shift+P dialog, focused filter, Tab action, Escape and re-entry passed on the private Linux display.')
     except RuntimeError:
         if 'a' in locals():print('AT-SPI roles in isolated empty app:',sorted(set(v.get_role_name() for v in tree(a))))
         raise

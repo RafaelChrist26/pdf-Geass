@@ -7,16 +7,16 @@
  }};
  const report=result=>window.__TAURI_INTERNALS__.invoke('test_report',{result});
  const assert=(condition,label)=>{if(!condition)throw Error(label)};
- const open=()=>q('header button').click();
+ const open=()=>q('[data-cmd=open]').click();
  const page=p=>q('[aria-label="Page '+p+'"]').click();
  const ready=async(p,old)=>{await deadline(()=>{
    const tiles=all('.paper canvas');
    return tiles.length>0 && tiles.every(c=>c.dataset.ready && c.dataset.ready.split(':')[1]===String(p-1)
     && (!old || c.dataset.ready.split(':')[0]!==old));
  },'page '+p);await frame()};
- const selectZoom=value=>{const s=q('select');s.value=value;s.dispatchEvent(new Event('change',{bubbles:true}))};
+ const selectZoom=value=>{const s=q('[data-id=zoom]');s.value=value;s.dispatchEvent(new Event('change',{bubbles:true}))};
  try{
-   await deadline(()=>q('header button'),'startup');
+   await deadline(()=>q('[data-cmd=open]'),'startup');
    await sleep(500);
    if(window.IG_UTILITY==='profile-write'||window.IG_UTILITY==='profile-read'){
      const metric=element=>{
@@ -41,7 +41,7 @@
    }
    if(window.IG_UTILITY==='idle'||window.IG_UTILITY==='idle-win'){
      const start=Date.now();await sleep(10000);
-     assert(q('header button')&&!q('canvas'),'idle with no document');await report({start,stop:Date.now()});return
+     assert(q('[data-cmd=open]')&&!q('canvas'),'idle with no document');await report({start,stop:Date.now()});return
    }
    const result={dpr:devicePixelRatio,open:[],miss:[],hit:[],zoom:[],pan:[],openedAt:Date.now()};
    const start=performance.now();open();await ready(1);result.open.push(performance.now()-start);
@@ -89,17 +89,17 @@
          el.labels?.[0]?.textContent||(el.tagName==='BUTTON'?el.textContent:'');
        assert(!!text?.trim(),'unnamed '+el.tagName)
      }
-     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'P',ctrlKey:true,shiftKey:true,bubbles:true}));
      await deadline(()=>q('dialog[open] [data-command=verify]'),'palette verify');
      q('[data-command=verify]').click();
      await deadline(()=>q('footer').textContent.includes('embedded streams: 1'),'report attachments');
      const msg=q('footer').textContent;assert(msg.includes('Info: true')&&msg.includes('XMP/metadata streams: 1')&&msg.includes('multiple EOF markers: true')&&!msg.includes('secret-'),'typed metadata without content');
-     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'P',ctrlKey:true,shiftKey:true,bubbles:true}));
      q('[data-command=regex]').click();const el=q('dialog[open] input');
      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'(?i)lea[f]');
      el.dispatchEvent(new Event('input',{bubbles:true}));await frame();q('dialog[open] form button').click();
      await deadline(()=>q('footer').textContent.includes('1 (2), 2 (1)'),'regex page counts');
-     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'P',ctrlKey:true,shiftKey:true,bubbles:true}));
      await deadline(()=>q('dialog[open] [data-command=folder]'),'folder palette');q('[data-command=folder]').click();
      const input=q('dialog[open] input');assert(document.activeElement===input,'focus starts at pattern');
      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'(?i)leaf');input.dispatchEvent(new Event('input',{bubbles:true}));await frame();
@@ -134,7 +134,7 @@
      await deadline(()=>q('footer').textContent.includes('Salinan OCR tersimpan'),'OCR publication');
      await report({ms:performance.now()-t,dpr:devicePixelRatio});return;
    }
-   const input=q('header input:not([type="password"])');
+   const input=q('[data-id=find]');
    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'LeAf');
    input.dispatchEvent(new Event('input',{bubbles:true}));
    await deadline(()=>q('output').textContent==='1/3' && q('mark'),'search');
