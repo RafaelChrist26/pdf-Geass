@@ -21,6 +21,7 @@ test -x "$worker"
 python3 scripts/ocr_audit.py "$(dirname "$worker")/ocr" .cache/ocr/audited.json
 export IG_RUNTIME="$(dirname "$worker")"
 python3 scripts/package-audit.py src-tauri/runtime "$IG_RUNTIME" "$tmp"
+IG_DESKTOP_BINARY="$tmp/usr/bin/immergreen-pdf" python3 -m unittest discover -s tests/m8 -v
 python3 -m unittest discover -s tests -v
 python3 tests/fixture.py '.cache/m1 fixture.pdf'
 cargo test --manifest-path src-tauri/Cargo.toml --release --locked
@@ -29,4 +30,5 @@ cargo build --manifest-path src-tauri/Cargo.toml --release --locked --features '
 GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py
 GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py --pages
 GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py --forms
+for op in offline idle; do GDK_BACKEND=x11 xvfb-run -a python3 scripts/desktop.py --utility="$op"; done
 for op in --split --merge --redact --compress --ocr-eng --ocr-ind; do GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py "$op"; done

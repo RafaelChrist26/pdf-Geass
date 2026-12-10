@@ -15,6 +15,13 @@ class Cli(unittest.TestCase):
             merged=d/'merged.pdf';rc,_=cli('merge',dict(inputs=[str(a),str(b)],output=str(merged)));self.assertEqual(rc,0)
             self.assertEqual(subprocess.check_output(['pdfinfo',merged]).split(b'Pages:')[1].split()[0],b'6')
             code,v=cli('split',dict(inputs=[str(merged)],output=t,after=3));self.assertEqual(code,0);self.assertEqual(len(list(Path(v['output']).glob('*.pdf'))),2);self.assertEqual(a.read_bytes(),s)
+    def test_stamp_is_a_native_annotation(self):
+        with tempfile.TemporaryDirectory() as t:
+            d=Path(t);src=d/'in.pdf';src.write_bytes(pdf());out=d/'stamp.pdf'
+            rc,r=cli('stamp',dict(inputs=[str(src)],output=str(out),pages=[1],value='Review'))
+            self.assertEqual(rc,0,r)
+            a=json.loads(subprocess.check_output(['node',ROOT/'tests/m2/read-pages.mjs',out,'--pixels']).decode().strip().splitlines()[-1]);self.assertEqual(a[0]['annotations'][0]['subtype'],'Stamp')
+            self.assertIn('Leaf LEAF',subprocess.check_output(['pdftotext',out,'-']).decode())
     def test_batch_and_redaction_confirmation(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=Path(tmp);a=d/'one.pdf';s=pdf(raw_image=True);a.write_bytes(s);out=d/'redacted.pdf'

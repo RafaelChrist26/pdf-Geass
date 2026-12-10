@@ -39,12 +39,25 @@
      }
      await report({profile:window.IG_UTILITY,ratio});return
    }
+   if(window.IG_UTILITY==='idle'){
+     const start=Date.now();await sleep(10000);
+     assert(q('header button')&&!q('canvas'),'idle with no document');await report({start,stop:Date.now()});return
+   }
    const result={dpr:devicePixelRatio,open:[],miss:[],hit:[],zoom:[],pan:[],openedAt:Date.now()};
    const start=performance.now();open();await ready(1);result.open.push(performance.now()-start);
    if(navigator.userAgent.includes('Windows NT')){
      assert(!q('[aria-label="Save Searchable Copy"]') && document.body.innerText.includes('OCR Windows: ditunda.'),'Windows OCR must not be available');
      const err=await window.__TAURI_INTERNALS__.invoke('ocr_copy',{id:0,lang:'eng'}).then(()=>'',String);
      assert(err.includes('OCR Windows: ditunda'),'direct command must fail before picker');
+   }
+   if(window.IG_UTILITY==='offline'){
+     q('[data-info=about]').click();await deadline(()=>q('dialog[open] pre'),'offline notices');
+     const select=q('dialog[open] select');const name=navigator.userAgent.includes('Windows NT')?'notices/product/webview2-sdk-1.0.3800.47/LICENSE.txt':'notices/product/LICENSE';
+     select.value=name;select.dispatchEvent(new Event('change',{bubbles:true}));await frame();assert(q('dialog[open] pre').textContent.length>700,'license readable without network');
+     q('dialog[open] button').click();q('[data-info=access]').click();await deadline(()=>q('dialog[open] dl'),'access check');assert(q('dialog[open]').textContent.includes('pdf_ua_verifiedfalse'),'not a PDF/UA certificate');q('dialog[open] button').click();
+     q('[data-batch=wizard]').click();const s=q('[data-batch=op]');s.value='sanitize';s.dispatchEvent(new Event('change',{bubbles:true}));await frame();
+     all('dialog[open] button').find(b=>b.textContent==='Save recipe').click();q('[data-batch=wizard]').click();assert(q('[data-batch=op]').value==='sanitize','restored saved recipe');q('dialog[open]').close();
+     await report({ms:0});return
    }
    if(window.IG_UTILITY){
      const op=window.IG_UTILITY;

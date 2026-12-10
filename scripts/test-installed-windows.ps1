@@ -45,3 +45,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Unexpected files in installed Windows runtime 
 Write-Host "Testing installed worker: $env:IG_RUNTIME\ig-worker.exe"
 python -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw 'Installed worker tests failed' }
+$env:IG_DESKTOP_BINARY = Join-Path $root 'immergreen-pdf.exe'
+python -m unittest discover -s tests/m8 -v
+if ($LASTEXITCODE -ne 0) { throw 'Installed CLI/package checks failed' }
+Remove-Item Env:IG_DESKTOP_BINARY

@@ -71,7 +71,11 @@ with tempfile.TemporaryDirectory() as d:
     if pages=='merge':
         extra=Path(d)/'extra.pdf';second=data.replace(b'Leaf LEAF',b'Part PART');extra.write_bytes(second)
         env['IG_TEST_EXTRA']=str(extra)
-    p=subprocess.Popen([binary],env=env,cwd=d)
+    args=[binary]
+    if util=='idle':
+        if platform.system()!='Linux':raise RuntimeError('Idle tracer requires Linux')
+        args=['strace','-ff','-qq','-ttt','-e','trace=connect,sendto,sendmsg,sendmmsg','-o',str(Path(d)/'trace'),*args]
+    p=subprocess.Popen(args,env=env,cwd=d)
     samples=[];start=time.monotonic()
     try:
         while p.poll() is None and not report.exists():
@@ -82,6 +86,12 @@ with tempfile.TemporaryDirectory() as d:
         result=json.loads(report.read_text(encoding='utf-8'))
         if 'error' in result:raise RuntimeError(result['error'])
         if fixture.read_bytes()!=data:raise RuntimeError('source modified')
+        if util=='idle':
+            from idle_trace import audit
+            evidence=audit(list(Path(d).glob('trace.*')),result['start'],result['stop'])
+            print('M8_IDLE '+json.dumps(evidence));assert evidence['non_loopback']==0;sys.exit(0)
+        if util=='offline':
+            print('M8_GUI offline notices, structure signals and saved recipe: pass');sys.exit(0)
         if util in ('profile-write','profile-read'):
             assert result['profile']==util and result['ratio']>=4.5
             print('M5_PROFILE '+json.dumps(result))
