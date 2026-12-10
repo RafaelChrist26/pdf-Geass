@@ -125,7 +125,7 @@ fn open_with_password(
         .map_err(|_| "Tidak dapat membuka PDF (rusak, terkunci, atau tidak didukung)")?;
     session.pages = pages;
     let info = Document {
-        ocr: cfg!(target_os = "linux"),
+        ocr: cfg!(any(target_os = "linux", windows)),
         id: session.id,
         pages,
         name: path
@@ -144,7 +144,17 @@ async fn open_pdf(
     password: Option<String>,
 ) -> Result<Option<Document>> {
     #[cfg(feature = "desktop-test")]
-    let fixture = std::env::var_os("IG_TEST_FIXTURE").map(PathBuf::from);
+    let fixture = {
+        // Test-only: with IG_TEST_REOPEN the second Open returns the saved copy (IG_TEST_DEST).
+        static OPENED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+        let again = OPENED.swap(true, std::sync::atomic::Ordering::SeqCst);
+        let var = if again && std::env::var_os("IG_TEST_REOPEN").is_some() {
+            "IG_TEST_DEST"
+        } else {
+            "IG_TEST_FIXTURE"
+        };
+        std::env::var_os(var).map(PathBuf::from)
+    };
     #[cfg(not(feature = "desktop-test"))]
     let fixture: Option<PathBuf> = None;
     let path = if let Some(p) = fixture {

@@ -1793,17 +1793,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "pdf-geass"
+name = "ig-ocr-win"
 version = "0.1.0"
 dependencies = [
- "ig-annotation-writer",
- "regex",
- "rfd",
- "serde",
+ "png",
  "serde_json",
- "tauri",
- "tauri-build",
- "tempfile",
+ "windows",
 ]
 
 [[package]]
@@ -2649,6 +2644,20 @@ dependencies = [
  "redox_syscall",
  "smallvec",
  "windows-link 0.2.1",
+]
+
+[[package]]
+name = "pdf-geass"
+version = "0.1.0"
+dependencies = [
+ "ig-annotation-writer",
+ "regex",
+ "rfd",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tempfile",
 ]
 
 [[package]]

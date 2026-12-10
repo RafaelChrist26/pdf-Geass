@@ -45,11 +45,7 @@
    }
    const result={dpr:devicePixelRatio,open:[],miss:[],hit:[],zoom:[],pan:[],openedAt:Date.now()};
    const start=performance.now();open();await ready(1);result.open.push(performance.now()-start);
-   if(navigator.userAgent.includes('Windows NT')){
-     assert(!q('[aria-label="Save Searchable Copy"]') && document.body.innerText.includes('OCR Windows: ditunda.'),'Windows OCR must not be available');
-     const err=await window.__TAURI_INTERNALS__.invoke('ocr_copy',{id:0,lang:'eng'}).then(()=>'',String);
-     assert(err.includes('OCR Windows: ditunda'),'direct command must fail before picker');
-   }
+   assert(q('[aria-label="Save Searchable Copy"]')&&!document.body.innerText.includes('OCR Windows: ditunda.'),'OCR must be available on Linux and Windows');
    if(window.IG_UTILITY==='offline'){
      q('[data-info=about]').click();await deadline(()=>q('dialog[open] pre'),'offline notices');
      const select=q('dialog[open] select');const name=navigator.userAgent.includes('Windows NT')?'notices/product/webview2-sdk-1.0.3800.47/LICENSE.txt':'notices/product/LICENSE';
@@ -129,10 +125,39 @@
      await report({ms:performance.now()-t,message:q('footer').textContent});return;
    }
    if(window.IG_OCR){
+     const find=async value=>{
+       const el=q('[data-id=find]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value);
+       el.dispatchEvent(new Event('input',{bubbles:true}));await frame()
+     };
+     const phrase=window.IG_OCR==='ind'?'hijau menyimpan':'green library',native='Native page';
+     // Page 1 is a scan and page 2 is native text. Before OCR only the native page is searchable.
+     await find(phrase);await deadline(()=>/^0/.test(q('output').textContent),'no hit in the scan');assert(!q('mark'),'scan must not highlight');
+     await find(native);await deadline(()=>q('output').textContent==='1/1'&&q('mark'),'native text on page 2 before OCR');await deadline(()=>q('footer').textContent.includes('2 / 2'),'native hit is on page 2');
+     await find('');
      const language=q('[aria-label="OCR language"]');language.value=window.IG_OCR;language.dispatchEvent(new Event('change',{bubbles:true}));await frame();
      const t=performance.now();q('[aria-label="Save Searchable Copy"]').click();
-     await deadline(()=>q('footer').textContent.includes('Salinan OCR tersimpan'),'OCR publication');
-     await report({ms:performance.now()-t,dpr:devicePixelRatio});return;
+     await deadline(()=>q('footer').textContent.includes('Salinan OCR tersimpan')||q('footer').textContent.includes('belum terpasang'),'OCR outcome');
+     if(q('footer').textContent.includes('belum terpasang')){
+       // No recognizer for this language: clear reason, no file, no fallback to another language, and the button stays usable.
+       assert(q('footer').textContent.includes('Language.OCR'),'message must give the official install step');
+       assert(!q('[aria-label="Save Searchable Copy"]').disabled,'button must stay usable after a failure');
+       await report({outcome:'missing',message:q('footer').textContent.slice(0,400),ms:performance.now()-t});return;
+     }
+     const ms=performance.now()-t;
+     // A second save to the same destination is refused and leaves the copy alone.
+     q('[aria-label="Save Searchable Copy"]').click();
+     await deadline(()=>q('footer').textContent.includes('Pilih nama baru'),'existing destination is not overwritten');
+     // Close and reopen the saved copy, then find the phrase with Ctrl+F on the right page.
+     q('[data-cmd=open]').click();
+     await deadline(()=>q('footer').textContent.includes('annotated.pdf'),'reopened copy');
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'f',ctrlKey:true,bubbles:true}));await frame();
+     assert(document.activeElement===q('[data-id=find]'),'Ctrl+F focuses the find box');
+     await find(phrase);
+     await deadline(()=>q('output').textContent==='1/1'&&q('mark'),'phrase found in the searchable copy');
+     await deadline(()=>q('footer').textContent.includes('1 / 2'),'hit on page 1');
+     // The native page keeps exactly one copy of its text.
+     await find(native);await deadline(()=>q('output').textContent==='1/1'&&q('footer').textContent.includes('2 / 2'),'native text found once, on page 2');
+     await report({ms,dpr:devicePixelRatio});return;
    }
    const input=q('[data-id=find]');
    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'LeAf');

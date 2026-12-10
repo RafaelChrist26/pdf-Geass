@@ -37,7 +37,10 @@ def run(*args):
 run('cmake', '-S', ROOT / 'native', '-B', build, f'-DPDFium_DIR={sdk}', '-DCMAKE_BUILD_TYPE=Release', f'-DCMAKE_INSTALL_PREFIX={OUT}')
 run('cmake', '--build', build, '--config', 'Release')
 run('cmake', '--install', build, '--config', 'Release')
-run('cargo', 'build', '--manifest-path', ROOT/'src-tauri/Cargo.toml', '-p', 'ig-annotation-writer', '--bin', 'ig-write', '--bin', 'ig-pages', '--bin', 'ig-pixels','--bin','ig-media', *([] if os.name=='nt' else ['--bin','ig-layer']), '--release', '--locked')
+run('cargo', 'build', '--manifest-path', ROOT/'src-tauri/Cargo.toml', '-p', 'ig-annotation-writer', '--bin', 'ig-write', '--bin', 'ig-pages', '--bin', 'ig-pixels','--bin','ig-media','--bin','ig-layer', '--release', '--locked')
+if os.name=='nt':
+    # Windows OCR is the operating system's own engine; only our thin wrapper is built and shipped.
+    run('cargo', 'build', '--manifest-path', ROOT/'src-tauri/Cargo.toml', '-p', 'ig-ocr-win', '--release', '--locked')
 writer = 'ig-write.exe' if os.name == 'nt' else 'ig-write'
 shutil.copy2(ROOT/'src-tauri/target/release'/writer, OUT/writer)
 pages = 'ig-pages.exe' if os.name == 'nt' else 'ig-pages'
@@ -47,8 +50,11 @@ shutil.copy2(ROOT/'src-tauri/target/release'/pixels, OUT/pixels)
 media='ig-media'+('.exe' if os.name=='nt' else '')
 shutil.copy2(ROOT/'src-tauri/target/release'/media,OUT/media)
 if os.name=='nt':
-    from ocr_audit import windows_without_ocr
-    windows_without_ocr(OUT)
+    from ocr_audit import windows_runtime
+    shutil.copy2(ROOT/'src-tauri/target/release/ig-layer.exe', OUT/'ig-layer.exe')
+    (OUT/'ocr').mkdir(exist_ok=True)
+    shutil.copy2(ROOT/'src-tauri/target/release/ig-ocr-win.exe', OUT/'ocr'/'ig-ocr.exe')
+    windows_runtime(OUT)
 else:shutil.copy2(ROOT/'src-tauri/target/release/ig-layer', OUT/'ig-layer')
 shutil.copy2(sdk / ('bin/pdfium.dll' if os.name == 'nt' else 'lib/libpdfium.so'), OUT)
 shutil.copytree(sdk / 'licenses', OUT / 'licenses', dirs_exist_ok=True)

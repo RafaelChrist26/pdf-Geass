@@ -69,7 +69,7 @@ Pada panel Properties, pilih operasi dan nomor halaman (mulai 1). **Reorder** me
 
 ### M4 — jalur uji OCR (draft)
 
-OCR hanya untuk Linux x86-64 (Ninja/binutils). **OCR Windows: ditunda**; jangan menambahkan worker atau model ke installer. Di Linux, jalankan `python scripts/build-ocr.py` sebelum bundling; Zig, source dan model untuk build pertama dikunci SHA-256. Tidak perlu paket Tesseract sistem. Jangan paketkan runtime lama jika audit build sekarang gagal. [Closure dan model](THIRD_PARTY.md).
+OCR berjalan di dua platform dengan mesin berbeda, keduanya lokal (tanpa cloud, tanpa unduhan model diam-diam). **Linux x86-64:** Tesseract statis (Ninja/binutils). **Windows x64:** mesin bawaan Windows (`Windows.Media.Ocr`) lewat pembungkus kecil `runtime/ocr/ig-ocr.exe`; tidak ada Tesseract, model, atau paket OCR pihak ketiga di installer. Bahasa yang tersedia di Windows mengikuti paket bahasa OS (English biasanya ada; Indonesia perlu dipasang, lihat [panduan uji privat](docs/windows-ocr-private-test.md)); bahasa yang belum terpasang menghasilkan pesan jelas, tidak pernah diam-diam memakai English. Di Linux, jalankan `python scripts/build-ocr.py` sebelum bundling; Zig, source dan model untuk build pertama dikunci SHA-256. Tidak perlu paket Tesseract sistem. Jangan paketkan runtime lama jika audit build sekarang gagal. [Closure dan model](THIRD_PARTY.md).
 
 Pilih **OCR language → English / Indonesian → Save Searchable Copy** dan nama baru. Halaman scan dirender lokal pada 144 dpi. Halaman yang sudah memiliki karakter asli dilewati, termasuk halaman campuran. Lapisan tak terlihat dapat salah mengenali kata. OCR **bukan redaksi**. PDF terenkripsi/bertanda tangan ditolak. PAdES ditunda; simpan in-place tetap nonaktif.
 

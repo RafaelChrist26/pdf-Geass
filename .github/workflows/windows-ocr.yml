@@ -1,0 +1,94 @@
+name: windows-ocr
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: rustup update stable && rustup default stable
+      - name: Build the OCR worker (unpackaged desktop executable)
+        shell: pwsh
+        run: |
+          cargo build --manifest-path src-tauri/Cargo.toml --release --locked -p ig-ocr-win
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Imported DLLs of the worker (evidence for the runtime audit)
+        shell: pwsh
+        run: |
+          python scripts/ocr_audit.py --imports src-tauri/target/release/ig-ocr-win.exe
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Synthetic image
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+          using System; using System.Drawing; using System.Drawing.Imaging; using System.IO; using System.Runtime.InteropServices;
+          public static class Raw {
+            public static void Write(Bitmap b, string path) {
+              int w = b.Width, h = b.Height;
+              var d = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+              var row = new byte[Math.Abs(d.Stride)];
+              using (var f = File.Create(path)) {
+                var head = System.Text.Encoding.ASCII.GetBytes(w + " " + h + "\n");
+                f.Write(head, 0, head.Length);
+                for (int y = 0; y < h; y++) {
+                  Marshal.Copy(IntPtr.Add(d.Scan0, y * d.Stride), row, 0, row.Length);
+                  var o = new byte[3 * w];
+                  for (int x = 0; x < w; x++) { o[3*x] = row[3*x+2]; o[3*x+1] = row[3*x+1]; o[3*x+2] = row[3*x]; }
+                  f.Write(o, 0, o.Length);
+                }
+              }
+              b.UnlockBits(d);
+            }
+          }
+          "@
+          $w = 1200; $h = 240
+          $dir = Join-Path $env:RUNNER_TEMP 'ocr'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $bmp = New-Object System.Drawing.Bitmap $w, $h, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.Clear([System.Drawing.Color]::White)
+          $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAlias
+          $font = New-Object System.Drawing.Font('Segoe UI', 44, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+          $g.DrawString('The green library opens today', $font, [System.Drawing.Brushes]::Black, 30, 80)
+          $bmp.Save((Join-Path $dir 'phrase.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+          [Raw]::Write($bmp, (Join-Path $dir 'phrase.raw'))
+          Write-Host "image ready: $((Get-Item (Join-Path $dir 'phrase.png')).Length) bytes png"
+      - name: Environment evidence (informational)
+        shell: powershell
+        continue-on-error: true
+        run: |
+          [Environment]::OSVersion | Format-List
+          Get-WinUserLanguageList | Select-Object LanguageTag | Format-Table
+          Get-WindowsCapability -Online | Where-Object Name -like 'Language.OCR*' | Format-Table Name, State
+      - name: OCR through Windows.Media.Ocr
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path src-tauri/target/release/ig-ocr-win.exe
+          $dir = Join-Path $env:RUNNER_TEMP 'ocr'
+          Write-Host '--- langs'
+          & $exe langs
+          Write-Host "langs exit=$LASTEXITCODE"
+          Write-Host '--- diag'
+          & $exe diag (Join-Path $dir 'phrase.png') 'The green library opens today' | Out-File -Encoding utf8 (Join-Path $dir 'diag.json')
+          if ($LASTEXITCODE) { Get-Content (Join-Path $dir 'diag.json'); exit 1 }
+          Get-Content (Join-Path $dir 'diag.json')
+          Write-Host '--- stream (the contract the app uses)'
+          $p = Start-Process -FilePath $exe -ArgumentList 'eng' -RedirectStandardInput (Join-Path $dir 'phrase.raw') -RedirectStandardOutput (Join-Path $dir 'words.tsv') -RedirectStandardError (Join-Path $dir 'eng.err') -Wait -PassThru -NoNewWindow
+          Write-Host "stream exit=$($p.ExitCode)"
+          if ($p.ExitCode) { Get-Content (Join-Path $dir 'eng.err'); exit 1 }
+          Get-Content (Join-Path $dir 'words.tsv')
+          Write-Host '--- Indonesian recognizer (only if installed)'
+          $q = Start-Process -FilePath $exe -ArgumentList 'ind' -RedirectStandardInput (Join-Path $dir 'phrase.raw') -RedirectStandardOutput (Join-Path $dir 'ind.tsv') -RedirectStandardError (Join-Path $dir 'ind.err') -Wait -PassThru -NoNewWindow
+          Write-Host "ind exit=$($q.ExitCode)"; Get-Content (Join-Path $dir 'ind.err')
+          python scripts/windows_ocr_proof.py (Join-Path $dir 'diag.json') (Join-Path $dir 'words.tsv') $q.ExitCode
+          if ($LASTEXITCODE) { exit 1 }
