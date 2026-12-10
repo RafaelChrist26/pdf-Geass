@@ -167,8 +167,8 @@
          for(const pt of coordinates){fire('pointerdown',pt);fire('pointerup',pt);await frame()}
          el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
        }else{
-         fire('pointerdown',coordinates[0]);for(const pt of coordinates.slice(1)){fire('pointermove',pt);await frame()}
-         fire('pointerup',coordinates.at(-1));
+         fire('pointerdown',coordinates[0]);const after=el.getBoundingClientRect();assert(Math.abs(after.top-b.top)<1&&Math.abs(after.left-b.left)<1,'page moved during pointer focus: '+kind+' dy='+Math.round(after.top-b.top));for(const pt of coordinates.slice(1)){fire('pointermove',pt);await frame()}
+         const end=el.getBoundingClientRect();assert(Math.abs(end.top-b.top)<1&&Math.abs(end.left-b.left)<1,'page moved before pointer up: '+kind+' dy='+Math.round(end.top-b.top));fire('pointerup',coordinates.at(-1));
        }
        await deadline(()=>q('[data-annotation="'+kind+'"]'),kind);
      };

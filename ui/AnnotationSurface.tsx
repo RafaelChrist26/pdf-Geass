@@ -47,7 +47,7 @@ export function AnnotationSurface({id,page,edit}:{id:number;page:number;edit:Edi
  const svg=(p:Point):Point=>[p[0]*1000,p[1]*1000],active=!!geom && !edit.busy && edit.tool!=='Browse';
  return <svg ref={ref} viewBox="0 0 1000 1000" preserveAspectRatio="none" tabIndex={active?0:-1} aria-label="Annotation surface" data-editable={active}
    style={{position:'absolute',inset:0,width:'100%',height:'100%',touchAction:active?'none':'auto',pointerEvents:active?'auto':'none',cursor:active?'crosshair':undefined}}
-   onPointerDown={e=>{if(!active||e.button!==0)return;e.currentTarget.focus();
+   onPointerDown={e=>{if(!active||e.button!==0)return;e.currentTarget.focus({preventScroll:true});
      if(e.nativeEvent.isTrusted)e.currentTarget.setPointerCapture(e.pointerId);
      const p=point(e);set(edit.tool==='Polygon'?[...drag.current,p]:[p])}}
    onPointerMove={e=>{if(!active||!drag.current.length||edit.tool==='Polygon')return;const p=point(e);set(edit.tool==='Ink'?[...drag.current.slice(0,8191),p]:[drag.current[0],p])}}
