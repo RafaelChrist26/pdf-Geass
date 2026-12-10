@@ -136,7 +136,7 @@ mod win {
         let result = engine
             .RecognizeAsync(&bitmap)
             .map_err(|e| e.to_string())?
-            .get()
+            .join()
             .map_err(|e| e.to_string())?;
         let (kx, ky) = (w as f64 / sw as f64, h as f64 / sh as f64);
         let mut words = vec![];
