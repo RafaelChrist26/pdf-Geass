@@ -7,16 +7,16 @@
  }};
  const report=result=>window.__TAURI_INTERNALS__.invoke('test_report',{result});
  const assert=(condition,label)=>{if(!condition)throw Error(label)};
- const open=()=>q('header button').click();
+ const open=()=>q('[data-cmd=open]').click();
  const page=p=>q('[aria-label="Page '+p+'"]').click();
  const ready=async(p,old)=>{await deadline(()=>{
    const tiles=all('.paper canvas');
    return tiles.length>0 && tiles.every(c=>c.dataset.ready && c.dataset.ready.split(':')[1]===String(p-1)
     && (!old || c.dataset.ready.split(':')[0]!==old));
  },'page '+p);await frame()};
- const selectZoom=value=>{const s=q('select');s.value=value;s.dispatchEvent(new Event('change',{bubbles:true}))};
+ const selectZoom=value=>{const s=q('[data-id=zoom]');s.value=value;s.dispatchEvent(new Event('change',{bubbles:true}))};
  try{
-   await deadline(()=>q('header button'),'startup');
+   await deadline(()=>q('[data-cmd=open]'),'startup');
    await sleep(500);
    if(window.IG_UTILITY==='profile-write'||window.IG_UTILITY==='profile-read'){
      const metric=element=>{
@@ -41,7 +41,7 @@
    }
    if(window.IG_UTILITY==='idle'||window.IG_UTILITY==='idle-win'){
      const start=Date.now();await sleep(10000);
-     assert(q('header button')&&!q('canvas'),'idle with no document');await report({start,stop:Date.now()});return
+     assert(q('[data-cmd=open]')&&!q('canvas'),'idle with no document');await report({start,stop:Date.now()});return
    }
    const result={dpr:devicePixelRatio,open:[],miss:[],hit:[],zoom:[],pan:[],openedAt:Date.now()};
    const start=performance.now();open();await ready(1);result.open.push(performance.now()-start);
@@ -134,7 +134,7 @@
      await deadline(()=>q('footer').textContent.includes('Salinan OCR tersimpan'),'OCR publication');
      await report({ms:performance.now()-t,dpr:devicePixelRatio});return;
    }
-   const input=q('header input:not([type="password"])');
+   const input=q('[data-id=find]');
    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'LeAf');
    input.dispatchEvent(new Event('input',{bubbles:true}));
    await deadline(()=>q('output').textContent==='1/3' && q('mark'),'search');

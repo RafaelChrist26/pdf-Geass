@@ -19,7 +19,7 @@ export function SearchBar({id,pages,select}:{id:number;pages:number;select:(h:Hi
     },160);return ()=>{live=false;clearTimeout(timer)}
   },[id,pages,query,select]);
   const step=(d:number)=>{if(!hits.length)return;const i=(index+d+hits.length)%hits.length;I(i);select(hits[i])};
-  return <section aria-label={t('Search')}><input aria-label={t('Find text')} ref={input} value={query} maxLength={256} placeholder={t('Find text')} title={h('Cari teks asli di semua halaman')} onChange={e=>Q(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')step(e.shiftKey?-1:1)}}/>
+  return <section aria-label={t('Search')}><input data-id="find" aria-label={t('Find text')} ref={input} value={query} maxLength={256} placeholder={t('Find text')} title={h('Cari teks asli di semua halaman')} onChange={e=>Q(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')step(e.shiftKey?-1:1)}}/>
     <button aria-label={t('Previous result')} disabled={!hits.length} onClick={()=>step(-1)}>↑</button><button aria-label={t('Next result')} disabled={!hits.length} onClick={()=>step(1)}>↓</button>
     <output>{hits.length?`${index+1}/${hits.length}`:t(status)}</output></section>
 }
