@@ -390,6 +390,57 @@ fn flatten(d: &mut Document, fields: &[Object]) -> Result<()> {
     Ok(())
 }
 
+// Deliberately not a JS engine: exactly one checked integer operation, no scripting,
+// callbacks, host functions, filesystem, clock or network, and no embedded actions.
+fn calculated(d: &Document, fields: &[Object], r: &Request) -> Result<FieldEdit> {
+    let e = r.content.as_ref().ok_or("Expression required")?;
+    if e.value.len() > 256 || !legal(&e.original) {
+        return Err("Invalid target/expression".into());
+    }
+    let mut values = BTreeMap::new();
+    for o in fields {
+        let f = d.get_dictionary(o.as_reference()?)?;
+        let n = decode_text_string(f.get(b"T")?)?;
+        if values.insert(n, f).is_some() {
+            return Err("Duplicate field".into());
+        }
+    }
+    let number = |key: &str| -> Result<i64> {
+        if let Ok(v) = key.parse::<i64>() {
+            return Ok(v);
+        }
+        let f = values.get(key).ok_or("Unknown operand")?;
+        if f.get(b"FT")?.as_name()? != b"Tx" {
+            return Err("Text field required".into());
+        }
+        Ok(decode_text_string(f.get(b"V")?)?.parse()?)
+    };
+    let fields = e.value.split_ascii_whitespace().collect::<Vec<_>>();
+    let n = match fields.as_slice() {
+        [a] => number(a)?,
+        [a, op, b] => {
+            let (a, b) = (number(a)?, number(b)?);
+            match *op {
+                "+" => a.checked_add(b),
+                "-" => a.checked_sub(b),
+                "*" => a.checked_mul(b),
+                "/" if b != 0 && a.checked_rem(b) == Some(0) => a.checked_div(b),
+                _ => None,
+            }
+            .ok_or("Not an exact integer result")?
+        }
+        _ => return Err("Use A op B with spaces".into()),
+    };
+    if e.min.is_some_and(|v| n < v) || e.max.is_some_and(|v| n > v) {
+        return Err("Outside validation range".into());
+    }
+    Ok(FieldEdit {
+        kind: "text".into(),
+        name: e.original.clone(),
+        value: n.to_string(),
+        choices: vec![],
+    })
+}
 pub fn apply(mut d: Document, r: &Request) -> Result<Vec<u8>> {
     let count = d.get_pages().len();
     let mut form = nested(&d, d.catalog()?, b"AcroForm")?;
@@ -406,7 +457,15 @@ pub fn apply(mut d: Document, r: &Request) -> Result<Vec<u8>> {
         }
         flatten(&mut d, &fields)?
     } else {
-        let f = r.form.as_ref().ok_or("Data field diperlukan")?;
+        let computed = if r.op == "calculate" {
+            Some(calculated(&d, &fields, r)?)
+        } else {
+            None
+        };
+        let f = computed
+            .as_ref()
+            .or(r.form.as_ref())
+            .ok_or("Data field diperlukan")?;
         if f.value.len() > 4096 {
             return Err("Isi field terlalu panjang".into());
         }

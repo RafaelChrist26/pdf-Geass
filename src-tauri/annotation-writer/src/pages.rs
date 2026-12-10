@@ -101,7 +101,10 @@ pub fn transform(request: &Request, inputs: Vec<Document>) -> Result<Vec<u8>> {
             crate::security::sanitize(d)
         };
     }
-    if matches!(request.op.as_str(), "create" | "fill" | "flatten") {
+    if matches!(
+        request.op.as_str(),
+        "create" | "fill" | "flatten" | "calculate"
+    ) {
         if inputs.len() != 1 {
             return Err("Pilih satu PDF".into());
         }

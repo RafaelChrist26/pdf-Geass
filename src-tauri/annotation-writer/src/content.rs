@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 pub struct Edit {
     #[serde(default)]
     pub original: String,
+    pub min: Option<i64>,
+    pub max: Option<i64>,
     #[serde(default)]
     pub value: String,
 }
