@@ -100,14 +100,17 @@ fn inventory(s: &Session) -> Result<String> {
     #[derive(serde::Deserialize)]
     struct Counts {
         info: bool,
+        info_chars: usize,
+        metadata_bytes: usize,
+        attachment_bytes: usize,
         metadata_streams: usize,
         embedded_streams: usize,
         multiple_eof_markers: bool,
     }
     let c: Counts = serde_json::from_slice(&bytes).map_err(|_| "Laporan tidak valid")?;
     Ok(format!(
-        "Info: {}; XMP/metadata streams: {}; embedded streams: {}; multiple EOF markers: {}",
-        c.info, c.metadata_streams, c.embedded_streams, c.multiple_eof_markers
+        "Info: {}; XMP/metadata streams: {}; embedded streams: {}; multiple EOF markers: {}; extracted Info chars: {}; metadata bytes: {}; attachment bytes: {}",
+        c.info, c.metadata_streams, c.embedded_streams, c.multiple_eof_markers, c.info_chars, c.metadata_bytes, c.attachment_bytes
     ))
 }
 #[tauri::command]
