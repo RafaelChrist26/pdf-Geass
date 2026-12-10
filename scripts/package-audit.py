@@ -20,7 +20,10 @@ if __name__=='__main__':
     for name,h in catalog['files'].items():
         if resources.get(name)!=h or h not in catalog['texts']:raise ValueError('Offline notice mismatch: '+name)
     if sys.platform=='win32':
+        booklet=(installed/'notices/InstallerNotices.txt').read_text(encoding='utf-8-sig')
         for n in ['LICENSE.txt','NOTICE.txt']:
+            original=(installed/'notices/product/webview2-sdk-1.0.3800.47'/n).read_text(encoding='utf-8-sig')
+            if original not in booklet:raise ValueError('Microsoft notice absent from installer booklet')
             if 'notices/product/webview2-sdk-1.0.3800.47/'+n not in catalog['files']:raise ValueError('No Microsoft '+n)
     all_files=manifest(root);other={k:v for k,v in all_files.items() if not (root/k).is_relative_to(installed)}
     if sys.platform=='win32' and {k.lower() for k in other if k.lower().endswith(('.exe','.dll'))}!={'immergreen-pdf.exe','uninstall.exe'}:raise ValueError('Unexpected installed Windows binaries')

@@ -50,11 +50,17 @@ if sys.platform.startswith('linux'):shutil.copytree(root/'docs/licenses/tauri-gs
 runtime=out.parent
 files={};texts={}
 for path in [runtime/'LICENSE.pdfium',*sorted((runtime/'licenses').rglob('*')),*sorted((runtime/'ocr/licenses').rglob('*')),*sorted(out.rglob('*'))]:
-    if not path.is_file() or path.name in ('inventory.json','offline.json','graph.json'):continue
+    if not path.is_file() or path.name in ('inventory.json','offline.json','graph.json','InstallerNotices.txt'):continue
     raw=path.read_bytes()
     try: content=raw.decode('utf-8-sig')
     except UnicodeDecodeError:content=raw.decode('latin1')
     digest=hashlib.sha256(raw).hexdigest();files[path.relative_to(runtime).as_posix()]=digest;texts[digest]=content
+if sys.platform=='win32':
+    # Tauri NSIS emits MUI_PAGE_LICENSE for bundle.licenseFile. Preserve the
+    # complete texts; grouping identical notices is not a license substitution.
+    sections=['Immergreen PDF — offline third-party notices / pemberitahuan lisensi']
+    for h,text in texts.items():sections.append('\n'.join(n for n,v in files.items() if v==h)+'\n\n'+text)
+    (out/'InstallerNotices.txt').write_text('\n\n'.join(sections),encoding='utf-8-sig',newline='\n')
 (out/'offline.json').write_text(json.dumps({'files':files,'texts':texts},ensure_ascii=False),encoding='utf-8')
 graph=subprocess.check_output(['cargo','tree','--manifest-path',str(root/'src-tauri/Cargo.toml'),'--locked','--target',host,'-e','normal','--prefix','none','--format','{p}'],text=True)
 nodes={tuple(s.split()[:2]) for s in graph.splitlines() if len(s.split())>=2}
