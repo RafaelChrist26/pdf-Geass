@@ -129,7 +129,7 @@
        const el=q('[data-id=find]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value);
        el.dispatchEvent(new Event('input',{bubbles:true}));await frame()
      };
-     const phrase='green library';
+     const phrase=window.IG_OCR==='ind'?'hijau menyimpan':'green library';
      // Before OCR the scan has no text layer: the phrase must not be found.
      await find(phrase);await deadline(()=>/^0/.test(q('output').textContent),'no hit in the scan');assert(!q('mark'),'scan must not highlight');
      await find('');

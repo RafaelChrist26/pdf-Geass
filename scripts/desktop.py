@@ -182,9 +182,11 @@ with tempfile.TemporaryDirectory() as d:
             dest=Path(d)/'annotated.pdf';out=dest.read_bytes()
             assert fixture.read_bytes()==data,'source scan changed'
             assert render(out)[2]==render(data)[2]
-            assert search_hits(dest,SENTENCES[ocr])==[1,1], 'PDF.js/Poppler find on saved GUI output'
             rows=json.loads(subprocess.check_output(['node',ROOT/'tests/m2/read-pages.mjs',dest]).decode().strip().splitlines()[-1])
-            for s in (rows[0]['text'],subprocess.check_output(['pdftotext',dest,'-']).decode()):
+            texts=[rows[0]['text'],subprocess.check_output(['pdftotext',dest,'-']).decode()]
+            hits=search_hits(dest,SENTENCES[ocr])
+            assert hits==[1,1], f'PDF.js/Poppler find on saved GUI output: hits={hits} pdfjs={texts[0]!r} pdftotext={texts[1]!r}'
+            for s in texts:
                 assert SENTENCES[ocr] in ' '.join(s.split()),s
             print('OCR_TRIAL '+json.dumps(dict(lang=ocr,ms=result['ms'],fixture_bytes=len(data),out_bytes=len(out),pss_kib=max((s['pss_kib'] for s in samples),default=None))))
             sys.exit(0)
