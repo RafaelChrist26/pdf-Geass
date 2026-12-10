@@ -54,6 +54,9 @@ with tempfile.TemporaryDirectory() as d:
         from test_media import png_rgba
         folder=Path(d);kind='txt' if util in ('text','prefs') else 'png' if util=='png' else 'pdf'
         target=folder/('result.'+kind);env['IG_TEST_UTILITY']=util;env['IG_TEST_DEST']=str(target)
+        if util=='review':
+            sys.path.insert(0,str(ROOT/'tests/m4'));from test_pixels import page_fixture
+            review=folder/'review.pdf';review.write_bytes(page_fixture());env['IG_TEST_INPUTS']=json.dumps([str(review)])
         if util=='import':
             source=folder/'source.png';source.write_bytes(png_rgba());env['IG_TEST_INPUTS']=json.dumps([str(source)])
         if util.startswith('compare'):
@@ -87,6 +90,10 @@ with tempfile.TemporaryDirectory() as d:
             print('M5_PROFILE '+json.dumps(result))
             sys.exit(0)
         if util:
+            if util=='review':
+                assert review.read_bytes()==page_fixture()
+                print('M6_GUI review + palette + regex: pass')
+                sys.exit(0)
             if util=='batch':
                 assert checksrc==[hashlib.sha256(p.read_bytes()).digest() for p in paths]
                 assert (folder/'existing.compressed.pdf').read_bytes()==b'keep'

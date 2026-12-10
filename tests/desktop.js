@@ -46,6 +46,19 @@
      const err=await window.__TAURI_INTERNALS__.invoke('ocr_copy',{id:0,lang:'eng'}).then(()=>'',String);
      assert(err.includes('OCR Windows: ditunda'),'direct command must fail before picker');
    }
+   if(window.IG_UTILITY==='review'){
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     await deadline(()=>q('dialog[open] [data-command=verify]'),'palette verify');
+     q('[data-command=verify]').click();
+     await deadline(()=>q('footer').textContent.includes('embedded streams: 1'),'report attachments');
+     const msg=q('footer').textContent;assert(msg.includes('Info: true')&&msg.includes('XMP/metadata streams: 1')&&msg.includes('multiple EOF markers: true')&&!msg.includes('secret-'),'typed metadata without content');
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     q('[data-command=regex]').click();const el=q('dialog[open] input');
+     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'(?i)lea[f]');
+     el.dispatchEvent(new Event('input',{bubbles:true}));await frame();q('dialog[open] form button').click();
+     await deadline(()=>q('footer').textContent.includes('1 (2), 2 (1)'),'regex page counts');
+     await report({ms:0});return
+   }
    if(window.IG_UTILITY){
      const op=window.IG_UTILITY;
      const pick=async(el,val)=>{el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));await frame()};
