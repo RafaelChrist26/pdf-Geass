@@ -6,6 +6,18 @@ use std::io::{Read, Write};
 
 fn work() -> Result<()> {
     let mut stdin = std::io::stdin().lock();
+    if std::env::args().nth(1).as_deref() == Some("--inspect") {
+        let mut data = Vec::new();
+        stdin.take((128 << 20) + 1).read_to_end(&mut data)?;
+        if data.len() > 128 << 20 {
+            return Err("Batas 128 MiB".into());
+        }
+        serde_json::to_writer(
+            std::io::stdout().lock(),
+            &ig_annotation_writer::inspect::inventory(&data)?,
+        )?;
+        return Ok(());
+    }
     let mut size = [0u8; 4];
     stdin.read_exact(&mut size)?;
     let size = u32::from_le_bytes(size) as usize;

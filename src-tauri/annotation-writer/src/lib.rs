@@ -1,6 +1,7 @@
 //! G2 candidate writer. Not invoked by the desktop application.
 pub mod font;
 pub mod forms;
+pub mod inspect;
 pub mod marks;
 pub mod ocr;
 pub mod pages;
