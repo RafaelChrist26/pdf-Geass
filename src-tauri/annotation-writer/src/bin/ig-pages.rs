@@ -6,6 +6,18 @@ use std::io::{Read, Write};
 
 fn work() -> Result<()> {
     let mut stdin = std::io::stdin().lock();
+    if std::env::args().nth(1).as_deref() == Some("--accessibility") {
+        let mut bytes = vec![];
+        stdin.take((128 << 20) + 1).read_to_end(&mut bytes)?;
+        if bytes.len() > 128 << 20 {
+            return Err("Document limit".into());
+        }
+        serde_json::to_writer(
+            std::io::stdout().lock(),
+            &ig_annotation_writer::accessibility::report(&load(&bytes)?)?,
+        )?;
+        return Ok(());
+    }
     let mut size = [0u8; 4];
     stdin.read_exact(&mut size)?;
     let size = u32::from_le_bytes(size) as usize;
