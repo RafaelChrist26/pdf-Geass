@@ -9,7 +9,7 @@ def digest(p):
 if os.getenv('GITHUB_ACTIONS')!='true' or os.getenv('RUNNER_ENVIRONMENT')!='github-hosted' or os.getenv('RUNNER_OS')!='Linux':raise SystemExit('Refusing installation outside GitHub-hosted Linux')
 deb,extracted=map(Path,sys.argv[1:])
 name=run('dpkg-deb','-f',deb,'Package')
-if name!='immergreen-pdf' or subprocess.run(['dpkg-query','-W',name],capture_output=True).returncode==0:raise SystemExit('Unexpected/pre-existing package')
+if name!='pdf-geass' or subprocess.run(['dpkg-query','-W',name],capture_output=True).returncode==0:raise SystemExit('Unexpected/pre-existing package')
 files={p.relative_to(extracted).as_posix():digest(p) for p in extracted.rglob('*') if p.is_file() and not p.is_symlink()}
 try:
     subprocess.run(['sudo','dpkg','-i',deb],check=True)
@@ -22,7 +22,7 @@ try:
         with p.open('rb') as f:elf=f.read(4)==b'\x7fELF'
         if elf:native[rel]=re.findall(r'\(NEEDED\).*?\[(.*?)\]',run('readelf','-d',p))
     print('INSTALLED_DEB',json.dumps(dict(files=len(owned),needed=native),sort_keys=True))
-    env=dict(os.environ,IG_DESKTOP_BINARY='/usr/bin/immergreen-pdf',IG_RUNTIME=str(next((Path('/')/s).parent for s in owned if s.endswith('/runtime/ig-worker'))))
+    env=dict(os.environ,IG_DESKTOP_BINARY='/usr/bin/pdf-geass',IG_RUNTIME=str(next((Path('/')/s).parent for s in owned if s.endswith('/runtime/ig-worker'))))
     subprocess.run([sys.executable,'-m','unittest','discover','-s','tests/m8','-v'],env=env,check=True)
 finally:
     if subprocess.run(['dpkg-query','-W',name],capture_output=True).returncode==0:subprocess.run(['sudo','dpkg','--remove',name],check=True)

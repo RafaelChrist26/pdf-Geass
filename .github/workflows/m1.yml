@@ -81,8 +81,8 @@ jobs:
           $app = Join-Path $env:RUNNER_TEMP 'ig-gui-e2e'
           New-Item -ItemType Directory -Path $app
           Copy-Item -Recurse $env:IG_RUNTIME (Join-Path $app 'runtime')
-          $env:IG_DESKTOP_BINARY = Join-Path $app 'immergreen-pdf.exe'
-          Copy-Item src-tauri/target/release/immergreen-pdf.exe $env:IG_DESKTOP_BINARY
+          $env:IG_DESKTOP_BINARY = Join-Path $app 'pdf-geass.exe'
+          Copy-Item src-tauri/target/release/pdf-geass.exe $env:IG_DESKTOP_BINARY
           $env:IG_INTEROP = '1'
           python scripts/desktop.py
           if ($LASTEXITCODE) { exit 1 }

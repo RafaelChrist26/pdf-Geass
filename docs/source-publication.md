@@ -30,7 +30,7 @@ Ikon SVG/PNG/ICO identik dengan tree snapshot `35007dc`; SHA-256 SVG `3b344ee7cd
 
 ## Nama, ikon dan teks
 
-Nama produk **Immergreen PDF**, identifier `org.immergreen.pdf`. Sweep ejaan `PDF-XChange`, `PDFXEdit` dan `Tracker Software` pada baseline hanya menemukan `docs/recon.md` (rujukan manual), tidak pada nama produk atau UI. SVG sumber memiliki geometri sederhana milik proyek. Perbandingan ikon produk pada [halaman publik vendor](https://www.pdf-xchange.com/product/pdf-xchange-editor) menemukan palet merah vs zamrud dan RGB berbeda setelah normalisasi 64×64 pada putih. Ikon referensi tidak dimasukkan ke repo.
+Nama produk **pdf-Geass**, identifier `org.immergreen.pdf`. Sweep ejaan `PDF-XChange`, `PDFXEdit` dan `Tracker Software` pada baseline hanya menemukan `docs/recon.md` (rujukan manual), tidak pada nama produk atau UI. SVG sumber memiliki geometri sederhana milik proyek. Perbandingan ikon produk pada [halaman publik vendor](https://www.pdf-xchange.com/product/pdf-xchange-editor) menemukan palet merah vs zamrud dan RGB berbeda setelah normalisasi 64×64 pada putih. Ikon referensi tidak dimasukkan ke repo.
 
 Pemeriksaan teks: tokenisasi case-insensitive, jendela tepat enam kata berurutan pada `ui/*.ts` dan `ui/*.tsx`; dibandingkan dengan halaman produk dan enam halaman manual publik (Compare Documents, Customize Toolbars, Recompress Images, Page Display, Search, Crop Pages). Dari 6.242 jendela UI unik dan 9.411 jendela referensi unik, **0 cocok persis**. Kata fungsi pendek seperti “Open” dan “Search” bersifat generik. Ini bukan perbandingan semua versi/lokal, deteksi parafrasa, atau clearance merek/hak cipta. Tidak membuka installer referensi.
 

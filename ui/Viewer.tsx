@@ -90,7 +90,7 @@ function Viewer({profile,change}:{profile:Profile;change:(p:Profile)=>void}) {
       <Group name="Navigation">{([['bookmark-add','bookmark','Add bookmark'],['bookmark-edit','edit','Edit bookmark'],['bookmark-delete','close','Delete bookmark'],['page-label','info','Page label'],['layer-on','layers','Layer on'],['layer-off','layers','Layer off']] as [string,IconName,string][]).map(([op,icon,label])=>big(icon,label,()=>{pageOp(op);reveal('pages')},{off:idle||locked||hist.current.length>0,op}))}</Group><Group name="Content">{big('edit','Content and form data',()=>reveal('content'),{off:idle})}</Group></>,
     convert:<UtilityBar profile={profile} id={doc?.id} page={page} disabled={busy||hist.current.length>0||!!masks.length} work={setBusy} notice={N} error={setError}/>
   };
-  return <><header className="titlebar"><span className="brand"><Icon n="logo"/><strong>Immergreen PDF</strong></span>
+  return <><header className="titlebar"><span className="brand"><Icon n="logo"/><strong>pdf-Geass</strong></span>
     <div className="quick" role="toolbar" aria-label={t('Quick access')}>
     <button data-cmd="open" aria-label={t('Open')} disabled={busy} onClick={()=>open()} title={h('Buka PDF lokal')+' · '+shortcutOf('open')}><Icon n="open"/></button>
     <button aria-label={t('Save Annotated Copy')} title={h('Tulis revisi ke file baru; sumber tidak ditimpa')+' · '+shortcutOf('save')} disabled={busy||!!masks.length||!dirty(hist)||!hist.current.length||!doc} onClick={save}><Icon n="save"/></button>

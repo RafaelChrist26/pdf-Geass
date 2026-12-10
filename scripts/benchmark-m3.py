@@ -1,7 +1,7 @@
 """Benchmark actual GUI publication, samples include frame polling; no reader time."""
 import hashlib,json,platform,subprocess,sys
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];binary=root/'src-tauri/target/release/immergreen-pdf'
+root=Path(__file__).resolve().parents[1];binary=root/'src-tauri/target/release/pdf-geass'
 out=dict(machine=platform.machine(),os=platform.freedesktop_os_release()['PRETTY_NAME'],kernel=platform.release(),
  cpu=next(x.split(':',1)[1].strip() for x in Path('/proc/cpuinfo').read_text().splitlines() if x.startswith('model name')),
  commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),runs={})

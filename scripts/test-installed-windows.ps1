@@ -20,11 +20,11 @@ $p = Start-Process $installer[0].FullName -ArgumentList "/S", "/D=$requested" -W
 if ($p.ExitCode -ne 0) { throw "Installer exit $($p.ExitCode)" }
 $keys = foreach ($hive in 'HKCU:', 'HKLM:') {
     foreach ($prefix in 'Software', 'Software\WOW6432Node') {
-        $key = "$hive\$prefix\Microsoft\Windows\CurrentVersion\Uninstall\Immergreen PDF"
+        $key = "$hive\$prefix\Microsoft\Windows\CurrentVersion\Uninstall\pdf-Geass"
         if (Test-Path -LiteralPath $key) { Get-ItemProperty -LiteralPath $key }
     }
 }
-$roots = @($keys | Where-Object DisplayName -eq 'Immergreen PDF' |
+$roots = @($keys | Where-Object DisplayName -eq 'pdf-Geass' |
     ForEach-Object { Write-Host "Registry: $($_.PSPath) InstallLocation=$($_.InstallLocation)"; $_.InstallLocation.Trim('"') } |
     Sort-Object -Unique)
 if ($roots.Count -ne 1) { throw "Expected one registered install root; got $($roots.Count)" }
@@ -41,7 +41,7 @@ if (![string]::Equals($root, $requested, [StringComparison]::OrdinalIgnoreCase))
     throw "NSIS did not honor /D=$requested (registered: $root)"
 }
 $env:IG_RUNTIME = Join-Path $root 'runtime'
-foreach ($name in 'immergreen-pdf.exe', 'runtime\ig-worker.exe', 'runtime\ig-write.exe', 'runtime\ig-pages.exe', 'runtime\ig-pixels.exe', 'runtime\ig-media.exe', 'runtime\pdfium.dll') {
+foreach ($name in 'pdf-geass.exe', 'runtime\ig-worker.exe', 'runtime\ig-write.exe', 'runtime\ig-pages.exe', 'runtime\ig-pixels.exe', 'runtime\ig-media.exe', 'runtime\pdfium.dll') {
     $file = Join-Path $root $name
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing required installed file: $file" }
     Write-Host "$name SHA256=$((Get-FileHash -LiteralPath $file).Hash)"
@@ -61,7 +61,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Unexpected files in installed Windows runtime 
 Write-Host "Testing installed worker: $env:IG_RUNTIME\ig-worker.exe"
 python -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw 'Installed worker tests failed' }
-$env:IG_DESKTOP_BINARY = Join-Path $root 'immergreen-pdf.exe'
+$env:IG_DESKTOP_BINARY = Join-Path $root 'pdf-geass.exe'
 python -m unittest discover -s tests/m8 -v
 if ($LASTEXITCODE -ne 0) { throw 'Installed CLI/package checks failed' }
 Remove-Item Env:IG_DESKTOP_BINARY

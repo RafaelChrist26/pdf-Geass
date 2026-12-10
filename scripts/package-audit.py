@@ -27,7 +27,7 @@ if __name__=='__main__':
             if original not in booklet:raise ValueError('Microsoft notice absent from installer booklet')
             if 'notices/product/webview2-sdk-1.0.3800.47/'+n not in catalog['files']:raise ValueError('No Microsoft '+n)
     all_files=manifest(root);other={k:v for k,v in all_files.items() if not (root/k).is_relative_to(installed)}
-    if sys.platform=='win32' and {k.lower() for k in other if k.lower().endswith(('.exe','.dll'))}!={'immergreen-pdf.exe','uninstall.exe'}:raise ValueError('Unexpected installed Windows binaries')
+    if sys.platform=='win32' and {k.lower() for k in other if k.lower().endswith(('.exe','.dll'))}!={'pdf-geass.exe','uninstall.exe'}:raise ValueError('Unexpected installed Windows binaries')
     if sys.platform.startswith('linux'):
         plugin=[v for k,v in other.items() if k.endswith('/gstreamer-1.0/libgsttauriasset.so')]
         if plugin!=['7e94585bd146e20022df4fee574f10967840bae9ded3b5099a13b182cdb0d2f8']:raise ValueError('Unrecognized GStreamer asset plugin')

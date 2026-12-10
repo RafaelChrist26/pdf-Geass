@@ -2,7 +2,7 @@ import json,os,subprocess,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tests'))
 from fixture import pdf
-BIN=Path(os.getenv('IG_DESKTOP_BINARY',ROOT/'src-tauri/target/release'/('immergreen-pdf'+('.exe' if os.name=='nt' else ''))))
+BIN=Path(os.getenv('IG_DESKTOP_BINARY',ROOT/'src-tauri/target/release'/('pdf-geass'+('.exe' if os.name=='nt' else ''))))
 def cli(op,data):
     r=subprocess.run([BIN,op,'--json'],input=json.dumps(data).encode(),capture_output=True,timeout=20)
     return r.returncode,json.loads(r.stdout)

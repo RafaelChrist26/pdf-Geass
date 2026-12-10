@@ -1,4 +1,4 @@
-/* Immergreen PDF shell: flat emerald, no shadows, light and dark. Layout follows the public classic editor-PDF conventions. */
+/* pdf-Geass shell: flat emerald, no shadows, light and dark. Layout follows the public classic editor-PDF conventions. */
 :root{--ink:#123b31;--bar:#074b38;--bar-ink:#fff;--accent:#087352;--paper-bg:#dce9e2;--pane:#f4faf7;--pane2:#eaf4ef;--line:#b6d2c6;--btn:#f4faf7;--btn-hover:#d9ece3;--btn-ink:#134734;--btn-line:#688f80;--focus:#d97900}
 html{color-scheme:light}
 html[data-theme=dark]{color-scheme:dark;--ink:#eff9f4;--bar:#0b2a21;--bar-ink:#eff9f4;--accent:#58c79e;--paper-bg:#10201b;--pane:#203b32;--pane2:#1a3029;--line:#3e6657;--btn:#284a3e;--btn-hover:#336052;--btn-ink:#eff9f4;--btn-line:#8db9a6;--focus:#ffd166}

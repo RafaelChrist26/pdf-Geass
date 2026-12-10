@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as d:
     forms='--forms' in sys.argv
     redact='--redact' in sys.argv
     save_trial='--save-trial' in sys.argv
-    binary=Path(os.environ.get('IG_DESKTOP_BINARY',ROOT/('src-tauri/target/release/immergreen-pdf'+('.exe' if os.name=='nt' else ''))))
+    binary=Path(os.environ.get('IG_DESKTOP_BINARY',ROOT/('src-tauri/target/release/pdf-geass'+('.exe' if os.name=='nt' else ''))))
     env=dict(os.environ,IG_TEST_FIXTURE=str(fixture),IG_TEST_REPORT=str(report),IG_TEST_DEST=str(Path(d)/'annotated.pdf'),IG_BENCH=str(int(bench)))
     if util:
         sys.path.insert(0,str(ROOT/'tests/m5'))

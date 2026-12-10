@@ -58,7 +58,7 @@ for path in [runtime/'LICENSE.pdfium',*sorted((runtime/'licenses').rglob('*')),*
 if sys.platform=='win32':
     # Tauri NSIS emits MUI_PAGE_LICENSE for bundle.licenseFile. Preserve the
     # complete texts; grouping identical notices is not a license substitution.
-    sections=['Immergreen PDF — offline third-party notices / pemberitahuan lisensi']
+    sections=['pdf-Geass — offline third-party notices / pemberitahuan lisensi']
     for h,text in texts.items():sections.append('\n'.join(n for n,v in files.items() if v==h)+'\n\n'+text)
     (out/'InstallerNotices.txt').write_text('\n\n'.join(sections),encoding='utf-8-sig',newline='\n')
 (out/'offline.json').write_text(json.dumps({'files':files,'texts':texts},ensure_ascii=False),encoding='utf-8')

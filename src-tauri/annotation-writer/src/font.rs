@@ -101,7 +101,7 @@ pub(crate) fn embed(doc: &mut Document, s: &str) -> Result<Face> {
     let bbox = face.global_bounding_box();
     // Carry the upstream license with the redistributed, modified font subset.
     let license = include_str!("../assets/LICENSE-Roboto.txt");
-    let xml = format!("<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'><dc:rights><rdf:Alt><rdf:li xml:lang='x-default'>Copyright 2015 Google Inc. Font subset created by Immergreen PDF. {}</rdf:li></rdf:Alt></dc:rights></rdf:Description></rdf:RDF></x:xmpmeta>",license.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;"));
+    let xml = format!("<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'><dc:rights><rdf:Alt><rdf:li xml:lang='x-default'>Copyright 2015 Google Inc. Font subset created by pdf-Geass. {}</rdf:li></rdf:Alt></dc:rights></rdf:Description></rdf:RDF></x:xmpmeta>",license.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;"));
     let metadata = doc.add_object(Stream::new(
         dictionary! {"Type"=>"Metadata","Subtype"=>"XML"},
         xml.into_bytes(),
