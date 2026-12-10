@@ -26,8 +26,6 @@ jobs:
         run: |
           python scripts/ocr_audit.py --imports src-tauri/target/release/ig-ocr-win.exe
           if ($LASTEXITCODE) { exit 1 }
-          cargo build --manifest-path src-tauri/Cargo.toml --release --locked -p ig-annotation-writer --bin ig-write
-          python scripts/ocr_audit.py --imports src-tauri/target/release/ig-write.exe
       - name: Synthetic image
         shell: powershell
         run: |

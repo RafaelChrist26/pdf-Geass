@@ -41,7 +41,10 @@ def pe_imports(path):
     return names
 
 # The wrapper imports only operating-system DLLs. Exact set, recorded from CI evidence (see docs/recon.md).
-WRAPPER_IMPORTS=None
+WRAPPER_IMPORTS={'api-ms-win-core-synch-l1-2-0.dll','api-ms-win-core-winrt-l1-1-0.dll','api-ms-win-crt-heap-l1-1-0.dll',
+ 'api-ms-win-crt-locale-l1-1-0.dll','api-ms-win-crt-math-l1-1-0.dll','api-ms-win-crt-runtime-l1-1-0.dll',
+ 'api-ms-win-crt-stdio-l1-1-0.dll','api-ms-win-crt-string-l1-1-0.dll','combase.dll','kernel32.dll','ntdll.dll',
+ 'oleaut32.dll','vcruntime140.dll'}
 
 def windows_runtime(root):
     # Windows OCR is the operating system's engine (Windows.Media.Ocr). The runtime carries only our

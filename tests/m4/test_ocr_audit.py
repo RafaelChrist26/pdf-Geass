@@ -21,6 +21,9 @@ class Audit(unittest.TestCase):
             with self.assertRaises(ValueError):verify_tree(root,recorded)
     def test_windows_allows_only_the_system_ocr_wrapper(self):
         import tempfile
+        from unittest import mock
+        import ocr_audit
+        patcher=mock.patch.object(ocr_audit,'WRAPPER_IMPORTS',None);patcher.start();self.addCleanup(patcher.stop)  # fake MZ stubs here; real imports are checked in CI
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/'pdfium.dll').touch();windows_runtime(root)
             (root/'ocr').mkdir();(root/'ocr/ig-ocr.exe').write_bytes(b'MZ');(root/'ig-layer.exe').write_bytes(b'MZ');windows_runtime(root)
