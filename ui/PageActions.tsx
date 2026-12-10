@@ -1,10 +1,11 @@
 import {useStrings} from './locale';
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 export function PageActions({id,page,disabled,work,notice,error}:{id:number;page:number;disabled:boolean;work:(b:boolean)=>void;notice:(s:string)=>void;error:(s:string)=>void}){
   const {t,h}=useStrings();
  const [name,N]=useState(''),[index,I]=useState(1);
  const [op,O]=useState('extract'),[list,L]=useState(''),[degrees,D]=useState(90),[rect,R]=useState('');
+ useEffect(()=>{const on=(e:Event)=>O((e as CustomEvent<string>).detail);window.addEventListener('ig-pageop',on);return ()=>window.removeEventListener('ig-pageop',on)},[]);
  const nav=op.startsWith('bookmark-')||op==='page-label'||op.startsWith('layer-')||op.startsWith('comment-');
  async function save(){
    const field=list.trim()||String(page+1);

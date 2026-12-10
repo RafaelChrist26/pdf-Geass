@@ -148,7 +148,10 @@
    if(!window.IG_BENCH&&!window.IG_PAGES&&!window.IG_FORMS&&!window.IG_REDACT){
      page(2);await ready(2);
      const tool=q('[aria-label="Annotation tool"]');assert(tool,'M2 toolbar unavailable');
-     tool.value='Square';tool.dispatchEvent(new Event('change',{bubbles:true}));
+     // The ribbon button and the tool list drive one state; Undo, Redo and Save also answer to their shortcuts.
+     const key=(k,o={})=>window.dispatchEvent(new KeyboardEvent('keydown',{key:k,ctrlKey:true,bubbles:true,...o}));
+     q('[data-tool=Square]').click();await frame();
+     assert(q('[data-tool=Square]').getAttribute('aria-pressed')==='true'&&tool.value==='Square','ribbon tool button must select the tool');
      await deadline(()=>q('svg[data-editable="true"]'),'annotation surface');
      const svg=q('svg[data-editable="true"]'),box=svg.getBoundingClientRect();
      for(const [event,pos] of [['pointerdown',.15],['pointermove',.5],['pointerup',.5]]){
@@ -156,8 +159,10 @@
        await frame()
      }
      await deadline(()=>q('[data-annotation="Square"]'),'rotated shape');
-     q('[aria-label="Undo"]').click();await deadline(()=>!q('[data-annotation="Square"]'),'undo');
-     q('[aria-label="Redo"]').click();await deadline(()=>q('[data-annotation="Square"]'),'redo');
+     key('z');await deadline(()=>!q('[data-annotation="Square"]'),'undo (Ctrl+Z)');
+     key('y');await deadline(()=>q('[data-annotation="Square"]'),'redo (Ctrl+Y)');
+     q('[aria-label="Undo"]').click();await deadline(()=>!q('[data-annotation="Square"]'),'undo button');
+     q('[aria-label="Redo"]').click();await deadline(()=>q('[data-annotation="Square"]'),'redo button');
      page(1);await ready(1);
      const choose=async kind=>{tool.value=kind;tool.dispatchEvent(new Event('change',{bubbles:true}));await frame();await deadline(()=>q('svg[data-editable="true"]'),'activate '+kind)};
      const draw=async(kind,coordinates)=>{
@@ -191,13 +196,15 @@
      q('[aria-label="Save Annotated Copy"]').click();await deadline(()=>q('footer').textContent.includes('Salinan tersimpan'),'safe publication');
      result.saveMs=performance.now()-t0;result.saveEnd=Date.now();
      // A second save to the same native-test destination must preserve the first copy.
-     q('[aria-label="Undo"]').click();await frame();q('[aria-label="Save Annotated Copy"]').click();
-     await deadline(()=>q('footer').textContent.includes('sudah ada'),'no-clobber');
+     q('[aria-label="Undo"]').click();await frame();key('s');
+     await deadline(()=>q('footer').textContent.includes('sudah ada'),'no-clobber (Ctrl+S takes the same safe path)');
      assert(!q('[aria-label="Save Annotated Copy"]').disabled,'failed save discarded edits');
    }
    if(window.IG_PAGES){
      await deadline(()=>q('[aria-label="Page operation"]'),'page operation');
-     const op=q('[aria-label="Page operation"]');op.value=window.IG_PAGES;op.dispatchEvent(new Event('change',{bubbles:true}));await frame();
+     const op=q('[aria-label="Page operation"]'),ribbon=q('[data-pageop="'+window.IG_PAGES+'"]');
+     if(ribbon){ribbon.click();await frame();assert(op.value===window.IG_PAGES,'ribbon must preselect the same page operation')}
+     else{op.value=window.IG_PAGES;op.dispatchEvent(new Event('change',{bubbles:true}));await frame()}
      const input=q('[aria-label="Page numbers"]');if(input){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,window.IG_PAGES==='split'?'1':'3,1,2');input.dispatchEvent(new Event('input',{bubbles:true}));await frame()}
      const t=performance.now();q('[aria-label="Save Page Copy"]').click();await deadline(()=>q('footer').textContent.includes('Salinan halaman tersimpan'),'page publication');result.ms=performance.now()-t;
    }

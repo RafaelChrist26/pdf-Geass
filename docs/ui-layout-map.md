@@ -29,14 +29,14 @@ The manual's interface page names the regions but not the groups inside each tab
 | File | Open (Open, Open with Password, Close). Application (Preferences, About, Check PDF accessibility). Batch (Batch wizard). Output (Print and Email, disabled) |
 | Home | Tools (Hand tool). Panes (Thumbnails, Properties, Comments) |
 | View | Zoom (in, out, actual size, fit width, fit page). Navigate (first, previous, next, last). Find |
-| Comment | Markup (annotation tool list). Review (Comments) |
+| Comment | Markup (one button per annotation tool, same state as the tool list). Tool list. Review (Comments) |
 | Protect | Privacy (jumps to privacy and OCR in the right pane) |
 | Form | Forms (jumps to the forms section) |
-| Organize | Pages (page operations). Content (content and form data) |
+| Organize | Pages (extract, delete, reorder, rotate, crop, merge, split). Navigation (add/edit/delete bookmark, page label, layer on/off). Content (content and form data). Each button preselects that operation in the right pane's Pages section; nothing runs until the form there is submitted |
 | Convert | Utilities list with Run, pinned utilities, command palette |
 
 Rules:
-- Every command that has no feature behind it is shown disabled with the tooltip "Belum tersedia." (Print, Email, Bookmarks pane, Layers pane).
+- Every command that has no feature behind it is shown disabled with the tooltip "Belum tersedia." (Print, Email). The Bookmarks and Layers pane tabs stay disabled because there is no read-only list of outlines or layers yet; the existing bookmark and layer operations write a new copy and are reached through Organize.
 - Tabs are reachable with the arrow keys, Home and End.
 - All panes stay mounted. Inactive ones are hidden with `visibility`, not removed, so dialogs, masks, and wizard state survive switching tabs and shortcut-opened dialogs still render.
 - Menus and labels are English (Indonesian tooltips), per the project convention; the language setting switches them.
