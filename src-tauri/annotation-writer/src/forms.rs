@@ -210,7 +210,7 @@ fn create(
     fields.push(id.into());
     fill(d, id, f)
 }
-fn fill(d: &mut Document, id: ObjectId, f: &FieldEdit) -> Result<()> {
+pub(crate) fn fill(d: &mut Document, id: ObjectId, f: &FieldEdit) -> Result<()> {
     let field = d.get_dictionary(id)?.clone();
     let ft = field.get(b"FT")?.as_name()?;
     let flags = if field.has(b"Ff") {
