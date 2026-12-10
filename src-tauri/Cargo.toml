@@ -8,7 +8,7 @@ license = "Apache-2.0"
 tauri-build = { version = "2", features = [] }
 
 [workspace]
-members = ["annotation-writer"]
+members = ["annotation-writer", "ocr-win"]
 resolver = "2"
 
 [dependencies]
