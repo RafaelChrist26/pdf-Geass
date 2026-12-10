@@ -39,6 +39,9 @@ with tempfile.TemporaryDirectory() as d:
         sys.path.insert(0,str(ROOT/'tests/m4'))
         from test_ocr import scan,render,search_hits,SENTENCES
         data=scan(SENTENCES[ocr])
+    elif util=='long':
+        sys.path.insert(0,str(ROOT/'tests/m6'));from long_fixture import document
+        data=document()
     else:data=pdf(raw_image='--compress' in sys.argv)
     fixture.write_bytes(data)
     report=Path(d)/'report.json'
@@ -90,6 +93,9 @@ with tempfile.TemporaryDirectory() as d:
             print('M5_PROFILE '+json.dumps(result))
             sys.exit(0)
         if util:
+            if util=='long':
+                print('M6_LONG '+json.dumps(dict(open_ms=result['open_ms'],jump_ms=result['jump_ms'],bytes=len(data),pss_kib=max((s['pss_kib'] for s in samples),default=None))))
+                sys.exit(0)
             if util=='review':
                 assert review.read_bytes()==page_fixture()
                 print('M6_GUI review + palette + regex: pass')

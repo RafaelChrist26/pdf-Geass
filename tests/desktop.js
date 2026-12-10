@@ -46,6 +46,12 @@
      const err=await window.__TAURI_INTERNALS__.invoke('ocr_copy',{id:0,lang:'eng'}).then(()=>'',String);
      assert(err.includes('OCR Windows: ditunda'),'direct command must fail before picker');
    }
+   if(window.IG_UTILITY==='long'){
+     const t=performance.now(),side=q('aside');side.scrollTop=side.scrollHeight;
+     await deadline(()=>q('[aria-label="Page 1001"]'),'last thumbnail');page(1001);await ready(1001);
+     assert(all('aside button').length<32,'thumbnails must stay virtualized');
+     await report({open_ms:result.open[0],jump_ms:performance.now()-t});return
+   }
    if(window.IG_UTILITY==='review'){
      window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
      await deadline(()=>q('dialog[open] [data-command=verify]'),'palette verify');
