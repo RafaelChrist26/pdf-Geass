@@ -67,7 +67,7 @@ fn walk_text(
     }
     Ok(())
 }
-fn inventory(s: &Session) -> Result<String> {
+pub(super) fn worker_report(s: &Session, mode: &str) -> Result<Vec<u8>> {
     let mut cmd = Command::new(
         s.runtime
             .join(format!("ig-pages{}", std::env::consts::EXE_SUFFIX)),
@@ -78,7 +78,7 @@ fn inventory(s: &Session) -> Result<String> {
         cmd.creation_flags(0x08000000);
     }
     let mut child = cmd
-        .arg("--inspect")
+        .arg(mode)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -93,6 +93,10 @@ fn inventory(s: &Session) -> Result<String> {
     if !out.status.success() || sent.is_err() {
         return Err("Pemeriksaan struktur tidak lengkap".into());
     }
+    Ok(out.stdout)
+}
+fn inventory(s: &Session) -> Result<String> {
+    let bytes = worker_report(s, "--inspect")?;
     #[derive(serde::Deserialize)]
     struct Counts {
         info: bool,
@@ -100,7 +104,7 @@ fn inventory(s: &Session) -> Result<String> {
         embedded_streams: usize,
         multiple_eof_markers: bool,
     }
-    let c: Counts = serde_json::from_slice(&out.stdout).map_err(|_| "Laporan tidak valid")?;
+    let c: Counts = serde_json::from_slice(&bytes).map_err(|_| "Laporan tidak valid")?;
     Ok(format!(
         "Info: {}; XMP/metadata streams: {}; embedded streams: {}; multiple EOF markers: {}",
         c.info, c.metadata_streams, c.embedded_streams, c.multiple_eof_markers

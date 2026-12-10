@@ -288,6 +288,7 @@ pub async fn utility(
     let name = match op.as_str() {
         "png" => "Page.png",
         "text" => "Text.txt",
+        "comments" => "Comments.json",
         "archive" => "Archive.pdf",
         _ => return Err("Operasi tidak dikenal".into()),
     };
@@ -296,8 +297,12 @@ pub async fn utility(
     };
     with_session(state.inner().clone(), id, move |s| {
         permit(s)?;
-        if op == "text" {
-            let data = text(s)?;
+        if op == "text" || op == "comments" {
+            let data = if op == "text" {
+                text(s)?
+            } else {
+                super::review::worker_report(s, "--comments")?
+            };
             let mut t = temp(&target)?;
             t.write_all(&data).map_err(|_| "Gagal menulis teks")?;
             return publish(t, &target).map(Some);

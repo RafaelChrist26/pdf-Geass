@@ -84,6 +84,13 @@ pub fn transform(request: &Request, inputs: Vec<Document>) -> Result<Vec<u8>> {
         let [doc]: [Document; 1] = inputs.try_into().map_err(|_| "Pilih satu PDF")?;
         return crate::navigation::edit(doc, request);
     }
+    if matches!(
+        request.op.as_str(),
+        "layer-on" | "layer-off" | "comment-reply" | "comment-status"
+    ) {
+        let [doc]: [Document; 1] = inputs.try_into().map_err(|_| "Pilih satu PDF")?;
+        return crate::review_edit::edit(doc, request);
+    }
     if request.op == "compress" {
         if inputs.len() != 1 || request.sizes.len() != 1 || !request.pages.is_empty() {
             return Err("Kompresi memerlukan satu dokumen lengkap".into());

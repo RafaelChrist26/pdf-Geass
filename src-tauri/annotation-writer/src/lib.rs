@@ -6,6 +6,7 @@ pub mod marks;
 pub mod navigation;
 pub mod ocr;
 pub mod pages;
+pub mod review_edit;
 pub mod rgb_pdf;
 pub mod security;
 use lopdf::{Dictionary, Document, IncrementalDocument, Object};

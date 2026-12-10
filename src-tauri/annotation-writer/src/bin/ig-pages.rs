@@ -6,16 +6,24 @@ use std::io::{Read, Write};
 
 fn work() -> Result<()> {
     let mut stdin = std::io::stdin().lock();
-    if std::env::args().nth(1).as_deref() == Some("--inspect") {
+    let mode = std::env::args().nth(1);
+    if matches!(mode.as_deref(), Some("--inspect" | "--comments")) {
         let mut data = Vec::new();
         stdin.take((128 << 20) + 1).read_to_end(&mut data)?;
         if data.len() > 128 << 20 {
             return Err("Batas 128 MiB".into());
         }
-        serde_json::to_writer(
-            std::io::stdout().lock(),
-            &ig_annotation_writer::inspect::inventory(&data)?,
-        )?;
+        if mode.as_deref() == Some("--inspect") {
+            serde_json::to_writer(
+                std::io::stdout().lock(),
+                &ig_annotation_writer::inspect::inventory(&data)?,
+            )?;
+        } else {
+            serde_json::to_writer(
+                std::io::stdout().lock(),
+                &ig_annotation_writer::review_edit::comments(&data)?,
+            )?;
+        }
         return Ok(());
     }
     let mut size = [0u8; 4];
