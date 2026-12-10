@@ -46,6 +46,14 @@
      const err=await window.__TAURI_INTERNALS__.invoke('ocr_copy',{id:0,lang:'eng'}).then(()=>'',String);
      assert(err.includes('OCR Windows: ditunda'),'direct command must fail before picker');
    }
+   if(window.IG_UTILITY==='content'){
+     page(2);await ready(2);
+     for(const [field,v] of [['original','leaf'],['value','fern']]){
+       const el=q('[data-content='+field+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));await frame()
+     }
+     q('[data-content=save]').click();await deadline(()=>q('footer').textContent.endsWith('result.pdf'),'edit block copy');
+     await report({ms:0});return
+   }
    if(window.IG_UTILITY){
      const op=window.IG_UTILITY;
      const pick=async(el,val)=>{el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));await frame()};

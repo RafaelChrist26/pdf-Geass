@@ -121,7 +121,9 @@ fn media(
     pages: u32,
 ) -> Result<String> {
     let tmp = temp(target)?;
-    let mut cmd = Command::new(runtime.join(format!("ig-media{}", std::env::consts::EXE_SUFFIX)));
+    let fields = matches!(op, "--fields-csv" | "--fields-fdf");
+    let name = if fields { "ig-pages" } else { "ig-media" };
+    let mut cmd = Command::new(runtime.join(format!("{name}{}", std::env::consts::EXE_SUFFIX)));
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -140,7 +142,10 @@ fn media(
     if !c.wait().map_err(|_| "Worker media gagal")?.success() || sent.is_err() {
         return Err("Format, dimensi atau data tidak didukung; tidak ada file diterbitkan".into());
     }
-    if op != "png" && open(tmp.path().into(), runtime.into(), Store::default())?.pages != pages {
+    if !fields
+        && op != "png"
+        && open(tmp.path().into(), runtime.into(), Store::default())?.pages != pages
+    {
         return Err("Jumlah halaman hasil salah".into());
     }
     publish(tmp, target)
@@ -261,6 +266,8 @@ pub async fn utility(
         .await;
     }
     let name = match op.as_str() {
+        "fields-csv" => "Fields.csv",
+        "fields-fdf" => "Fields.fdf",
         "png" => "Page.png",
         "text" => "Text.txt",
         "archive" => "Archive.pdf",
@@ -276,6 +283,16 @@ pub async fn utility(
             let mut t = temp(&target)?;
             t.write_all(&data).map_err(|_| "Gagal menulis teks")?;
             return publish(t, &target).map(Some);
+        }
+        if matches!(op.as_str(), "fields-csv" | "fields-fdf") {
+            return media(
+                &runtime,
+                &target,
+                &format!("--{op}"),
+                vec![s.source.to_vec()],
+                0,
+            )
+            .map(Some);
         }
         let mut dims = vec![];
         let mut parts = vec![];

@@ -131,18 +131,23 @@ pub async fn page_copy(
     })
     .await?;
     let merge = edit.op == "merge";
-    let image = edit.op == "image-replace";
+    let extra_type = match edit.op.as_str() {
+        "image-replace" => Some("pdf"),
+        "import-csv" => Some("csv"),
+        "import-fdf" => Some("fdf"),
+        _ => None,
+    };
     let split = edit.op == "split";
     #[cfg(feature = "desktop-test")]
     let extra = std::env::var_os("IG_TEST_EXTRA").map(PathBuf::from);
     #[cfg(not(feature = "desktop-test"))]
     let extra: Option<PathBuf> = None;
-    let paths = if let Some(p) = extra.filter(|_| merge || image) {
+    let paths = if let Some(p) = extra.filter(|_| merge || extra_type.is_some()) {
         vec![p]
-    } else if image {
+    } else if let Some(ext) = extra_type {
         match rfd::AsyncFileDialog::new()
-            .add_filter("Image-only PDF", &["pdf"])
-            .set_title("Choose single image page PDF")
+            .add_filter(ext, &[ext])
+            .set_title("Choose replacement image PDF or form data")
             .pick_file()
             .await
         {

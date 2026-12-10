@@ -42,6 +42,7 @@ jobs:
           cygpath -w /ucrt64/bin >> "$(cygpath -u "$GITHUB_PATH")"
       - run: python -m unittest discover -s tests/m3 -v
       - run: python -m unittest discover -s tests/m5 -v
+      - run: python -m unittest discover -s tests/m7 -v
       - run: pdftoppm -v
       - name: Verify prefix, subtype geometry, normal appearance and both rasters
         run: python -m unittest discover -s tests/m2/g2 -p 'test_*.py' -v
