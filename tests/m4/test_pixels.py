@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];EXE='.exe' if os.name=='nt' else ''
 WORK=Path(os.getenv('IG_RUNTIME',ROOT/'src-tauri/runtime'))/('ig-worker'+EXE)
 WRITE=Path(os.getenv('IG_RUNTIME',ROOT/'src-tauri/target/debug'))/('ig-pixels'+EXE)
-def page_fixture():
+def page_fixture(embedded_stream=None):
     objs=[b'<< /Type /Catalog /Pages 2 0 R /Metadata 12 0 R /Names << /EmbeddedFiles << /Names [(leak) 7 0 R] >> >> >>',
           b'<< /Type /Pages /Count 2 /Kids [3 0 R 9 0 R] >>',
           b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Resources << /Font << /F 5 0 R >> /XObject << /Im 11 0 R >> >> /Contents 4 0 R >>',
@@ -13,7 +13,7 @@ def page_fixture():
           b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 230 140] /CropBox [15 15 215 115] /Rotate 90 /Resources << >> /Contents 10 0 R >>',b'']
     def stream(data):return b'<< /Length %d >>\nstream\n'%len(data)+data+b'\nendstream'
     objs[3]=stream(b'1 0 0 rg 0 0 200 100 re f q 16 0 0 10 45 50 cm /Im Do Q BT /F 10 Tf 0 g 10 55 Td (secret-visible) Tj 3 Tr (secret-hidden) Tj ET')
-    objs[7]=stream(b'secret-attachment');objs[9]=stream(b'0 1 0 rg 15 15 200 100 re f')
+    objs[7]=embedded_stream or stream(b'secret-attachment');objs[9]=stream(b'0 1 0 rg 15 15 200 100 re f')
     objs.append(b'<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /BitsPerComponent 8 /ColorSpace /DeviceRGB /Metadata 12 0 R /Length 12 >>\nstream\n'+bytes([13,37,76])*4+b'\nendstream')
     xml=b"<x:xmpmeta xmlns:x='adobe:ns:meta/'>secret-xmp</x:xmpmeta>"
     objs.append(b'<< /Type /Metadata /Subtype /XML /Length %d >>\nstream\n'%len(xml)+xml+b'\nendstream')

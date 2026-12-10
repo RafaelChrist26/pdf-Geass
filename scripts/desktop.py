@@ -39,6 +39,9 @@ with tempfile.TemporaryDirectory() as d:
         sys.path.insert(0,str(ROOT/'tests/m4'))
         from test_ocr import scan,render,search_hits,SENTENCES
         data=scan(SENTENCES[ocr])
+    elif util=='long':
+        sys.path.insert(0,str(ROOT/'tests/m6'));from long_fixture import document
+        data=document()
     else:data=pdf(raw_image='--compress' in sys.argv)
     fixture.write_bytes(data)
     report=Path(d)/'report.json'
@@ -54,6 +57,11 @@ with tempfile.TemporaryDirectory() as d:
         from test_media import png_rgba
         folder=Path(d);kind='txt' if util in ('text','prefs') else 'png' if util=='png' else 'pdf'
         target=folder/('result.'+kind);env['IG_TEST_UTILITY']=util;env['IG_TEST_DEST']=str(target)
+        if util=='review':
+            search=folder/'search';search.mkdir();(search/'one.pdf').write_bytes(data);(search/'broken.pdf').write_bytes(b'%PDF-bad')
+            (search/'nested').mkdir();(search/'nested/hidden.pdf').write_bytes(data);env['IG_TEST_SEARCH_FOLDER']=str(search)
+            sys.path.insert(0,str(ROOT/'tests/m4'));from test_pixels import page_fixture
+            review=folder/'review.pdf';review.write_bytes(page_fixture());env['IG_TEST_INPUTS']=json.dumps([str(review)])
         if util=='import':
             source=folder/'source.png';source.write_bytes(png_rgba());env['IG_TEST_INPUTS']=json.dumps([str(source)])
         if util.startswith('compare'):
@@ -87,6 +95,13 @@ with tempfile.TemporaryDirectory() as d:
             print('M5_PROFILE '+json.dumps(result))
             sys.exit(0)
         if util:
+            if util=='long':
+                print('M6_LONG '+json.dumps(dict(open_ms=result['open_ms'],jump_ms=result['jump_ms'],bytes=len(data),pss_kib=max((s['pss_kib'] for s in samples),default=None))))
+                sys.exit(0)
+            if util=='review':
+                assert review.read_bytes()==page_fixture()
+                print('M6_GUI review + palette + regex: pass')
+                sys.exit(0)
             if util=='content':
                 sys.path.insert(0,str(ROOT/'tests/m7'));from test_content import rows
                 js,pop=rows(target.read_bytes());assert js[1]['text']=='fern' and 'fern' in pop and 'leaf' not in pop
@@ -99,7 +114,7 @@ with tempfile.TemporaryDirectory() as d:
                 from test_compress import fidelity
                 fidelity(paths[0].read_bytes(),(folder/'one.compressed.pdf').read_bytes())
             elif util.startswith('compare'):
-                assert result['message']==('Identik pada raster 144 dpi' if util=='compare-same' else 'Halaman berbeda (144 dpi): 1')
+                assert result['message']==('Identik pada raster 144 dpi' if util=='compare-same' else 'Halaman berbeda (teks asli): 1' if util=='compareText' else 'Halaman berbeda (144 dpi): 1')
             elif util in ('text','prefs'):
                 s=target.read_text(encoding='utf8');assert 'Leaf LEAF café' in s and len(s.split('\x0c'))==3
             elif util=='png':

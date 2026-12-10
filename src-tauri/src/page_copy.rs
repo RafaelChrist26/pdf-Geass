@@ -14,6 +14,7 @@ use tempfile::NamedTempFile;
 #[serde(deny_unknown_fields)]
 pub struct Edit {
     op: String,
+    entry: Option<ig_annotation_writer::navigation::Entry>,
     pages: Vec<u32>,
     degrees: Option<i64>,
     rect: Option<[f32; 4]>,
@@ -26,6 +27,7 @@ impl Edit {
     pub(super) fn compression() -> Self {
         Self {
             op: "compress".into(),
+            entry: None,
             pages: vec![],
             degrees: None,
             rect: None,
@@ -43,6 +45,7 @@ pub(super) fn candidate(
 ) -> Result<NamedTempFile> {
     let request = Request {
         op: edit.op.clone(),
+        entry: edit.entry.clone(),
         pages: edit.pages.clone(),
         degrees: edit.degrees,
         rect: edit.rect,
@@ -212,6 +215,7 @@ pub async fn page_copy(
                     &inputs,
                     &Edit {
                         op: "extract".into(),
+                        entry: None,
                         pages,
                         form: None,
                         password: None,
