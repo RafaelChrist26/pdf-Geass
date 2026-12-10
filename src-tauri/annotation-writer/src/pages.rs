@@ -18,6 +18,8 @@ pub struct Request {
     pub form: Option<crate::forms::FieldEdit>,
     #[serde(default)]
     pub password: Option<String>,
+    #[serde(default)]
+    pub content: Option<crate::content::Edit>,
 }
 
 pub fn load(input: &[u8]) -> Result<Document> {
@@ -104,6 +106,10 @@ pub fn transform(request: &Request, inputs: Vec<Document>) -> Result<Vec<u8>> {
             return Err("Pilih satu PDF".into());
         }
         return crate::forms::apply(inputs.into_iter().next().unwrap(), request);
+    }
+    if request.op == "edit-block" {
+        let [doc]: [Document; 1] = inputs.try_into().map_err(|_| "Choose one PDF")?;
+        return crate::content::apply(doc, request);
     }
     let merge = request.op == "merge";
     if inputs.is_empty()

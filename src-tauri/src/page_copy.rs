@@ -19,6 +19,7 @@ pub struct Edit {
     rect: Option<[f32; 4]>,
     form: Option<ig_annotation_writer::forms::FieldEdit>,
     password: Option<String>,
+    content: Option<ig_annotation_writer::content::Edit>,
 }
 
 impl Edit {
@@ -30,6 +31,7 @@ impl Edit {
             rect: None,
             form: None,
             password: None,
+            content: None,
         }
     }
 }
@@ -46,6 +48,7 @@ pub(super) fn candidate(
         rect: edit.rect,
         form: edit.form.clone(),
         password: edit.password.clone(),
+        content: edit.content.clone(),
         sizes: inputs.iter().map(|v| v.len()).collect(),
     };
     let msg = serde_json::to_vec(&request).map_err(|_| "Permintaan gagal")?;
@@ -196,6 +199,7 @@ pub async fn page_copy(
                         pages,
                         form: None,
                         password: None,
+                        content: None,
                         degrees: None,
                         rect: None,
                     },
