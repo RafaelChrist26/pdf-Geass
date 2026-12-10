@@ -34,5 +34,5 @@ cargo build --manifest-path src-tauri/Cargo.toml --release --locked --features '
 GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py
 GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py --pages
 GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py --forms
-for op in offline idle; do GDK_BACKEND=x11 xvfb-run -a python3 scripts/desktop.py --utility="$op"; done
+for op in content-image content-form content-stamp offline idle; do GDK_BACKEND=x11 xvfb-run -a python3 scripts/desktop.py --utility="$op"; done
 for op in --split --merge --redact --compress --ocr-eng --ocr-ind; do GDK_BACKEND=x11 xvfb-run -a -s '-screen 0 1280x900x24' python3 scripts/desktop.py "$op"; done

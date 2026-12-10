@@ -39,6 +39,14 @@ with tempfile.TemporaryDirectory() as d:
         sys.path.insert(0,str(ROOT/'tests/m4'))
         from test_ocr import scan,render,search_hits,SENTENCES
         data=scan(SENTENCES[ocr])
+    elif util in ('content-image','content-form'):
+        sys.path.insert(0,str(ROOT/'tests/m7'))
+        if util=='content-image':
+            from test_image_edit import image
+            data=image(bytes([255,0,0]))
+        else:
+            from test_calculation import fields
+            data=fields()
     elif util=='long':
         sys.path.insert(0,str(ROOT/'tests/m6'));from long_fixture import document
         data=document()
@@ -57,6 +65,9 @@ with tempfile.TemporaryDirectory() as d:
         from test_media import png_rgba
         folder=Path(d);kind='txt' if util in ('text','prefs') else 'png' if util=='png' else 'pdf'
         target=folder/('result.'+kind);env['IG_TEST_UTILITY']=util;env['IG_TEST_DEST']=str(target)
+        if util=='offline':
+            sys.path.insert(0,str(ROOT/'tests/m4'));from test_pixels import page_fixture
+            batchsrc=folder/'marked.pdf';batchsrc.write_bytes(page_fixture());env['IG_TEST_INPUTS']=json.dumps([str(batchsrc)]);env['IG_TEST_DEST']=str(folder)
         if util=='review':
             search=folder/'search';search.mkdir();(search/'one.pdf').write_bytes(data);(search/'broken.pdf').write_bytes(b'%PDF-bad')
             (search/'nested').mkdir();(search/'nested/hidden.pdf').write_bytes(data);env['IG_TEST_SEARCH_FOLDER']=str(search)
@@ -107,7 +118,12 @@ with tempfile.TemporaryDirectory() as d:
             evidence=audit(list(Path(d).glob('trace.*')),result['start'],result['stop'])
             print('M8_IDLE '+json.dumps(evidence));assert evidence['non_loopback']==0;sys.exit(0)
         if util=='offline':
-            print('M8_GUI offline notices, structure signals and saved recipe: pass');sys.exit(0)
+            sanitized=folder/'marked.sanitized.pdf';assert batchsrc.read_bytes()==page_fixture()
+            check=sanitized.read_bytes();assert b'secret-xmp' not in check and b'secret-old-replaced' not in check
+            assert b'private.txt' in subprocess.check_output(['pdfdetach','-list',sanitized])
+            assert b'secret-visible' in subprocess.check_output(['pdftotext',sanitized,'-'])
+            pdfjs=json.loads(subprocess.check_output(['node',ROOT/'tests/m2/read-pages.mjs',sanitized]).decode().strip().splitlines()[-1]);assert 'secret-visible' in pdfjs[0]['text']
+            print('M8_GUI offline notices, structure signals, saved recipe and explicit batch output: pass');sys.exit(0)
         if util in ('profile-write','profile-read'):
             assert result['profile']==util and result['ratio']>=4.5
             print('M5_PROFILE '+json.dumps(result))
@@ -120,6 +136,17 @@ with tempfile.TemporaryDirectory() as d:
                 assert review.read_bytes()==page_fixture()
                 print('M6_GUI review + palette + regex: pass')
                 sys.exit(0)
+            if util in ('content-image','content-form','content-stamp'):
+                sys.path.insert(0,str(ROOT/'tests/m7'));from test_content import rows
+                result=target.read_bytes();js,_=rows(result,'--pixels')
+                if util=='content-image':
+                    from test_image_edit import pixel
+                    assert pixel(result,3,7)==b'\xff'*3 and pixel(result,7,7)==bytes([255,0,0])
+                elif util=='content-stamp':
+                    assert js[0]['annotations'][0]['subtype']=='Stamp'
+                    assert subprocess.check_output(['pdftoppm','-f','1','-l','1','-scale-to','200',target])!=subprocess.check_output(['pdftoppm','-f','1','-l','1','-scale-to','200',fixture])
+                else:assert next(v['fieldValue'] for v in js[0]['annotations'] if v.get('fieldName')=='Total')=='42'
+                print('M7_GUI '+util+': pass');sys.exit(0)
             if util=='content':
                 sys.path.insert(0,str(ROOT/'tests/m7'));from test_content import rows
                 js,pop=rows(target.read_bytes());assert js[1]['text']=='fern' and 'fern' in pop and 'leaf' not in pop

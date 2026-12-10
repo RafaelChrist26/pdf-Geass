@@ -56,8 +56,18 @@
      select.value=name;select.dispatchEvent(new Event('change',{bubbles:true}));await frame();assert(q('dialog[open] pre').textContent.length>700,'license readable without network');
      q('dialog[open] button').click();q('[data-info=access]').click();await deadline(()=>q('dialog[open] dl'),'access check');assert(q('dialog[open]').textContent.includes('pdf_ua_verifiedfalse'),'not a PDF/UA certificate');q('dialog[open] button').click();
      q('[data-batch=wizard]').click();const s=q('[data-batch=op]');s.value='sanitize';s.dispatchEvent(new Event('change',{bubbles:true}));await frame();
-     all('dialog[open] button').find(b=>b.textContent==='Save recipe').click();q('[data-batch=wizard]').click();assert(q('[data-batch=op]').value==='sanitize','restored saved recipe');q('dialog[open]').close();
+     all('dialog[open] button').find(b=>b.textContent==='Save recipe').click();q('[data-batch=wizard]').click();assert(q('[data-batch=op]').value==='sanitize','restored saved recipe');
+     all('dialog[open] button').find(b=>b.textContent==='Review batch').click();await frame();all('dialog[open] button').find(b=>b.textContent==='Choose files').click();
+     await deadline(()=>q('footer').textContent.includes('marked.sanitized.pdf'),'explicit batch execution');
      await report({ms:0});return
+   }
+   if(['content-image','content-form','content-stamp'].includes(window.IG_UTILITY)){
+     const op={'content-image':'image-place','content-form':'calculate','content-stamp':'stamp'}[window.IG_UTILITY];
+     const sel=q('[data-content=op]');sel.value=op;sel.dispatchEvent(new Event('change',{bubbles:true}));await frame();
+     for(const [field,v] of op==='image-place'?[['rect','6,2,10,8']]:op==='calculate'?[['original','Total'],['value','Units * Rate']]:[['value','Review']]){
+       const el=q('[data-content='+field+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));await frame()
+     }
+     q('[data-content=save]').click();await deadline(()=>q('footer').textContent.endsWith('result.pdf'),'content output');await report({ms:0});return
    }
    if(window.IG_UTILITY==='content'){
      page(2);await ready(2);

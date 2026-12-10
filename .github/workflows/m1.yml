@@ -98,7 +98,7 @@ jobs:
             if ($LASTEXITCODE) { exit 1 }
           }
           Remove-Item Env:WEBVIEW2_USER_DATA_FOLDER
-          foreach ($u in 'offline','idle-win','content','review','compareText','import','png','text','archive','compare-same','compare-changed','batch','prefs') {
+          foreach ($u in 'offline','idle-win','content-image','content-form','content-stamp','content','review','compareText','import','png','text','archive','compare-same','compare-changed','batch','prefs') {
             python scripts/desktop.py "--utility=$u"
             if ($LASTEXITCODE) { exit 1 }
           }
