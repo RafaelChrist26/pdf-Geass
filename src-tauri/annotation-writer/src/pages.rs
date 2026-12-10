@@ -20,6 +20,8 @@ pub struct Request {
     pub form: Option<crate::forms::FieldEdit>,
     #[serde(default)]
     pub password: Option<String>,
+    #[serde(default)]
+    pub content: Option<crate::content::Edit>,
 }
 
 pub fn load(input: &[u8]) -> Result<Document> {
@@ -115,11 +117,31 @@ pub fn transform(request: &Request, inputs: Vec<Document>) -> Result<Vec<u8>> {
             crate::security::sanitize(d)
         };
     }
-    if matches!(request.op.as_str(), "create" | "fill" | "flatten") {
+    if matches!(
+        request.op.as_str(),
+        "create" | "fill" | "flatten" | "calculate"
+    ) {
         if inputs.len() != 1 {
             return Err("Pilih satu PDF".into());
         }
         return crate::forms::apply(inputs.into_iter().next().unwrap(), request);
+    }
+    if matches!(
+        request.op.as_str(),
+        "image-replace" | "image-crop" | "image-place"
+    ) {
+        return crate::content::image(inputs, request);
+    }
+    if request.op == "edit-block" {
+        let [doc]: [Document; 1] = inputs.try_into().map_err(|_| "Choose one PDF")?;
+        return crate::content::apply(doc, request);
+    }
+    if matches!(
+        request.op.as_str(),
+        "header" | "footer" | "watermark" | "bates" | "background" | "stamp"
+    ) {
+        let [doc]: [Document; 1] = inputs.try_into().map_err(|_| "Choose one PDF")?;
+        return crate::decorations::apply(doc, request);
     }
     let merge = request.op == "merge";
     if inputs.is_empty()

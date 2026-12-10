@@ -20,6 +20,7 @@ pub struct Edit {
     rect: Option<[f32; 4]>,
     form: Option<ig_annotation_writer::forms::FieldEdit>,
     password: Option<String>,
+    content: Option<ig_annotation_writer::content::Edit>,
 }
 
 impl Edit {
@@ -32,6 +33,7 @@ impl Edit {
             rect: None,
             form: None,
             password: None,
+            content: None,
         }
     }
 }
@@ -49,6 +51,7 @@ pub(super) fn candidate(
         rect: edit.rect,
         form: edit.form.clone(),
         password: edit.password.clone(),
+        content: edit.content.clone(),
         sizes: inputs.iter().map(|v| v.len()).collect(),
     };
     let msg = serde_json::to_vec(&request).map_err(|_| "Permintaan gagal")?;
@@ -131,13 +134,29 @@ pub async fn page_copy(
     })
     .await?;
     let merge = edit.op == "merge";
+    let extra_type = match edit.op.as_str() {
+        "image-replace" => Some("pdf"),
+        "import-csv" => Some("csv"),
+        "import-fdf" => Some("fdf"),
+        _ => None,
+    };
     let split = edit.op == "split";
     #[cfg(feature = "desktop-test")]
     let extra = std::env::var_os("IG_TEST_EXTRA").map(PathBuf::from);
     #[cfg(not(feature = "desktop-test"))]
     let extra: Option<PathBuf> = None;
-    let paths = if let Some(p) = extra.filter(|_| merge) {
+    let paths = if let Some(p) = extra.filter(|_| merge || extra_type.is_some()) {
         vec![p]
+    } else if let Some(ext) = extra_type {
+        match rfd::AsyncFileDialog::new()
+            .add_filter(ext, &[ext])
+            .set_title("Choose replacement image PDF or form data")
+            .pick_file()
+            .await
+        {
+            Some(f) => vec![f.path().to_owned()],
+            None => return Ok(None),
+        }
     } else if merge {
         match rfd::AsyncFileDialog::new()
             .add_filter("PDF", &["pdf"])
@@ -200,6 +219,7 @@ pub async fn page_copy(
                         pages,
                         form: None,
                         password: None,
+                        content: None,
                         degrees: None,
                         rect: None,
                     },

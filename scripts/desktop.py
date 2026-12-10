@@ -102,6 +102,10 @@ with tempfile.TemporaryDirectory() as d:
                 assert review.read_bytes()==page_fixture()
                 print('M6_GUI review + palette + regex: pass')
                 sys.exit(0)
+            if util=='content':
+                sys.path.insert(0,str(ROOT/'tests/m7'));from test_content import rows
+                js,pop=rows(target.read_bytes());assert js[1]['text']=='fern' and 'fern' in pop and 'leaf' not in pop
+                print('M7_GUI saved actual text replacement, both readers passed');sys.exit(0)
             if util=='batch':
                 assert checksrc==[hashlib.sha256(p.read_bytes()).digest() for p in paths]
                 assert (folder/'existing.compressed.pdf').read_bytes()==b'keep'
