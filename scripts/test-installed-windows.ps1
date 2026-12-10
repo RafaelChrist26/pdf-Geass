@@ -41,7 +41,7 @@ if (![string]::Equals($root, $requested, [StringComparison]::OrdinalIgnoreCase))
     throw "NSIS did not honor /D=$requested (registered: $root)"
 }
 $env:IG_RUNTIME = Join-Path $root 'runtime'
-foreach ($name in 'pdf-geass.exe', 'runtime\ig-worker.exe', 'runtime\ig-write.exe', 'runtime\ig-pages.exe', 'runtime\ig-pixels.exe', 'runtime\ig-media.exe', 'runtime\pdfium.dll') {
+foreach ($name in 'pdf-geass.exe', 'runtime\ig-worker.exe', 'runtime\ig-write.exe', 'runtime\ig-pages.exe', 'runtime\ig-pixels.exe', 'runtime\ig-media.exe', 'runtime\ig-layer.exe', 'runtime\ocr\ig-ocr.exe', 'runtime\pdfium.dll') {
     $file = Join-Path $root $name
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing required installed file: $file" }
     Write-Host "$name SHA256=$((Get-FileHash -LiteralPath $file).Hash)"
@@ -57,10 +57,13 @@ foreach ($bin in Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object 
 python scripts/package-audit.py src-tauri/runtime $env:IG_RUNTIME $root
 if ($LASTEXITCODE -ne 0) { throw 'Installed package inventory failed' }
 python scripts/ocr_audit.py --windows-runtime $env:IG_RUNTIME
-if ($LASTEXITCODE -ne 0) { throw 'Unexpected files in installed Windows runtime (OCR deferred)' }
+if ($LASTEXITCODE -ne 0) { throw 'Unexpected files in installed Windows runtime' }
 Write-Host "Testing installed worker: $env:IG_RUNTIME\ig-worker.exe"
 python -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw 'Installed worker tests failed' }
+# OCR through the installed wrapper and layer writer: English must pass; Indonesian skips only when the OS pack is absent.
+python -m unittest discover -s tests/m4 -p test_ocr.py -v
+if ($LASTEXITCODE -ne 0) { throw 'Installed OCR tests failed' }
 $env:IG_DESKTOP_BINARY = Join-Path $root 'pdf-geass.exe'
 python -m unittest discover -s tests/m8 -v
 if ($LASTEXITCODE -ne 0) { throw 'Installed CLI/package checks failed' }
