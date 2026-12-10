@@ -30,3 +30,18 @@ Hasil awal Windows (1 peer) tetap tercatat; hasil kedua tidak membuktikan flag t
 Diagnostik aksesibilitas native CachyOS/AT-SPI gagal mengumpulkan bukti setelah **3 percobaan**; dihentikan, tidak diulang. [Rincian dan batas WCAG/PDF-UA](accessibility-scope.md).
 
 Gerbang 1.0: uji lintas OS per fitur, aksesibilitas manual, pemeriksaan hukum/notice, inventaris artefak sebenarnya dan keputusan distribusi. Belum ada estimasi kalender yang terukur.
+
+
+## Pembaruan: shell UI dan ganti nama (PR #5–#8)
+
+Semua digabung ke `main` hanya setelah empat job CI hijau pada SHA head yang dikunci saat merge. Rincian dan tautan run per PR: [docs/recon.md](recon.md#shell-ui-klasik-pr-58--bukti-native-dua-os).
+
+| Kategori | Isi |
+|---|---|
+| Sudah merge, lulus native dua OS | Shell UI (#5), tombol anotasi dan operasi halaman (#6), ganti nama ke pdf-Geass (#7), tombol Form dan Protect (#8). Head: `123cb02`, `f811298`, `827dc0a`, `14c83d1` |
+| Lulus lokal saja | Screenshot headless dengan backend tiruan; `tsc`, build, 15 tes unit |
+| Belum terbukti | Kualitas tampilan dan alur di mesin nyata, aksesibilitas penuh, Windows 7, daftar Bookmarks dan Layers, OCR Windows, PAdES, simpan in-place (M2.1) |
+
+Catatan proses: run pertama #5 gagal di Windows karena bug nyata (`ui/Preferences.tsx` bentrok dengan `ui/preferences.ts` pada sistem berkas yang tidak membedakan huruf besar/kecil); diperbaiki dan dijaga oleh `tests/case-collision.test.mjs`. Perbedaan perilaku dari manual: palet perintah dipindah ke Ctrl+Shift+P, Ctrl+0 kini Fit Page dan Ctrl+1 ukuran asli.
+
+Panduan uji manual: [manual-test.md](manual-test.md). Tidak ada installer, tag, atau release yang dipublikasikan.
