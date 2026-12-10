@@ -1,5 +1,8 @@
 # Test the installed product, not Tauri's staging directory.
 $ErrorActionPreference = 'Stop'
+$evergreen = @(Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe" -ErrorAction SilentlyContinue | ForEach-Object { $_.VersionInfo.ProductVersion } | Sort-Object -Unique)
+if (!$evergreen.Count) { throw 'System Evergreen pre-installation not established; installer does not fetch it' }
+Write-Host "System WebView2 version(s) before install: $($evergreen -join ', ')"
 $installer = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*setup.exe)
 if ($installer.Count -ne 1) { throw 'Expected exactly one NSIS installer' }
 & 7z l $installer[0].FullName
@@ -37,6 +40,14 @@ foreach ($name in 'immergreen-pdf.exe', 'runtime\ig-worker.exe', 'runtime\ig-wri
     $file = Join-Path $root $name
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing required installed file: $file" }
     Write-Host "$name SHA256=$((Get-FileHash -LiteralPath $file).Hash)"
+}
+$vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+$dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+foreach ($bin in Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object Extension -in '.dll','.exe') {
+    $raw = & $dumpbin /nologo /dependents $bin.FullName
+    if ($LASTEXITCODE) { throw 'Could not inventory installed PE imports' }
+    $imports = @($raw | Where-Object { $_ -match '^\s*[\w.-]+\.dll\s*$' } | ForEach-Object { $_.Trim() } | Sort-Object -Unique)
+    Write-Host "INSTALLED_PE $($bin.Name): $($imports -join ', ')"
 }
 python scripts/package-audit.py src-tauri/runtime $env:IG_RUNTIME $root
 if ($LASTEXITCODE -ne 0) { throw 'Installed package inventory failed' }
