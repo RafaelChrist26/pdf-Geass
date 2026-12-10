@@ -59,6 +59,44 @@
      all('dialog[open] button').find(b=>b.textContent==='Save recipe').click();q('[data-batch=wizard]').click();assert(q('[data-batch=op]').value==='sanitize','restored saved recipe');q('dialog[open]').close();
      await report({ms:0});return
    }
+   if(window.IG_UTILITY==='content'){
+     page(2);await ready(2);
+     for(const [field,v] of [['original','leaf'],['value','fern']]){
+       const el=q('[data-content='+field+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));await frame()
+     }
+     q('[data-content=save]').click();await deadline(()=>q('footer').textContent.endsWith('result.pdf'),'edit block copy');
+     await report({ms:0});return
+   }
+   if(window.IG_UTILITY==='long'){
+     const t=performance.now(),side=q('aside');side.scrollTop=side.scrollHeight;
+     await deadline(()=>q('[aria-label="Page 1001"]'),'last thumbnail');page(1001);await ready(1001);
+     assert(all('aside button').length<32,'thumbnails must stay virtualized');
+     await report({open_ms:result.open[0],jump_ms:performance.now()-t});return
+   }
+   if(window.IG_UTILITY==='review'){
+     for(const el of all('button,input:not([type=hidden]),select,textarea,dialog')){
+       const text=el.getAttribute('aria-label')||document.getElementById(el.getAttribute('aria-labelledby'))?.textContent||
+         el.labels?.[0]?.textContent||(el.tagName==='BUTTON'?el.textContent:'');
+       assert(!!text?.trim(),'unnamed '+el.tagName)
+     }
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     await deadline(()=>q('dialog[open] [data-command=verify]'),'palette verify');
+     q('[data-command=verify]').click();
+     await deadline(()=>q('footer').textContent.includes('embedded streams: 1'),'report attachments');
+     const msg=q('footer').textContent;assert(msg.includes('Info: true')&&msg.includes('XMP/metadata streams: 1')&&msg.includes('multiple EOF markers: true')&&!msg.includes('secret-'),'typed metadata without content');
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     q('[data-command=regex]').click();const el=q('dialog[open] input');
+     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'(?i)lea[f]');
+     el.dispatchEvent(new Event('input',{bubbles:true}));await frame();q('dialog[open] form button').click();
+     await deadline(()=>q('footer').textContent.includes('1 (2), 2 (1)'),'regex page counts');
+     window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}));
+     await deadline(()=>q('dialog[open] [data-command=folder]'),'folder palette');q('[data-command=folder]').click();
+     const input=q('dialog[open] input');assert(document.activeElement===input,'focus starts at pattern');
+     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'(?i)leaf');input.dispatchEvent(new Event('input',{bubbles:true}));await frame();
+     q('dialog[open] form button').click();await deadline(()=>q('footer').textContent.includes('one.pdf: 1 (2), 2 (1)'),'top-level folder');
+     assert(q('footer').textContent.includes('broken.pdf: unreadable')&&!q('footer').textContent.includes('hidden.pdf'),'folder omissions');
+     await report({ms:0});return
+   }
    if(window.IG_UTILITY){
      const op=window.IG_UTILITY;
      const pick=async(el,val)=>{el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));await frame()};
@@ -75,9 +113,9 @@
        all('dialog[open] button').find(b=>b.textContent==='Restore defaults').click();q('[data-id=prefs-close]').click();await frame();
        await report({ms:performance.now()-t});return
      }
-     const choice=op.startsWith('compare')?'compare':op;await pick(q('[data-id=utility]'),choice);
+     const choice=op.startsWith('compare-')?'compare':op;await pick(q('[data-id=utility]'),choice);
      const t=performance.now();q('[data-id=run-utility]').click();if(op==='archive'){await deadline(()=>q('dialog[open] [data-confirm=archive]'),'archive confirmation');q('[data-confirm=archive]').click()}
-     await deadline(()=>{const s=q('footer').textContent;return op==='batch'?s.includes('Gagal'):op.startsWith('compare')?/144 dpi/.test(s):/result\.(pdf|png|txt)$/.test(s)},'utility '+op);
+     await deadline(()=>{const s=q('footer').textContent;return op==='batch'?s.includes('Gagal'):op==='compareText'?s.includes('teks asli'):op.startsWith('compare')?/144 dpi/.test(s):/result\.(pdf|png|txt)$/.test(s)},'utility '+op);
      await report({ms:performance.now()-t,message:q('footer').textContent});return;
    }
    if(window.IG_OCR){

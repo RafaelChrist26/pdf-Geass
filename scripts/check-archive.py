@@ -7,7 +7,11 @@ cp=[]
 for name,sha in pins.items():
     path=cache/(name+'.jar')
     url=('commons-logging/commons-logging/1.3.5/commons-logging-1.3.5.jar' if name=='logging' else f'org/apache/pdfbox/{name}/3.0.6/{name}-3.0.6.jar')
-    if not path.exists():urllib.request.urlretrieve('https://repo.maven.apache.org/maven2/'+url,path)
+    if not path.exists():
+        try: urllib.request.urlretrieve('https://repo.maven.apache.org/maven2/'+url,path)
+        except urllib.error.HTTPError as error:
+            if error.code!=429:raise
+            urllib.request.urlretrieve('https://maven-central.storage-download.googleapis.com/maven2/'+url,path)
     if hashlib.sha256(path.read_bytes()).hexdigest()!=sha:raise ValueError('Validator checksum: '+name)
     cp.append(str(path))
 # Windows runners may have Java 8 first on PATH. Source launch needs JDK 11+.

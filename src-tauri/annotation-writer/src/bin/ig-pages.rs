@@ -6,16 +6,46 @@ use std::io::{Read, Write};
 
 fn work() -> Result<()> {
     let mut stdin = std::io::stdin().lock();
-    if std::env::args().nth(1).as_deref() == Some("--accessibility") {
+    let mode = std::env::args().nth(1);
+    if matches!(
+        mode.as_deref(),
+        Some("--fields-csv" | "--fields-fdf" | "--accessibility")
+    ) {
         let mut bytes = vec![];
         stdin.take((128 << 20) + 1).read_to_end(&mut bytes)?;
         if bytes.len() > 128 << 20 {
             return Err("Document limit".into());
         }
-        serde_json::to_writer(
-            std::io::stdout().lock(),
-            &ig_annotation_writer::accessibility::report(&load(&bytes)?)?,
+        if mode.as_deref() == Some("--accessibility") {
+            serde_json::to_writer(
+                std::io::stdout().lock(),
+                &ig_annotation_writer::accessibility::report(&load(&bytes)?)?,
+            )?;
+            return Ok(());
+        }
+        let data = ig_annotation_writer::exchange::export(
+            &load(&bytes)?,
+            mode.as_ref().unwrap().trim_start_matches("--fields-"),
         )?;
+        return Ok(std::io::stdout().lock().write_all(&data)?);
+    }
+    if matches!(mode.as_deref(), Some("--inspect" | "--comments")) {
+        let mut data = Vec::new();
+        stdin.take((128 << 20) + 1).read_to_end(&mut data)?;
+        if data.len() > 128 << 20 {
+            return Err("Batas 128 MiB".into());
+        }
+        if mode.as_deref() == Some("--inspect") {
+            serde_json::to_writer(
+                std::io::stdout().lock(),
+                &ig_annotation_writer::inspect::inventory(&data)?,
+            )?;
+        } else {
+            serde_json::to_writer(
+                std::io::stdout().lock(),
+                &ig_annotation_writer::review_edit::comments(&data)?,
+            )?;
+        }
         return Ok(());
     }
     let mut size = [0u8; 4];
@@ -39,6 +69,17 @@ fn work() -> Result<()> {
         }
         let mut bytes = vec![0; len];
         stdin.read_exact(&mut bytes)?;
+        if matches!(request.op.as_str(), "import-csv" | "import-fdf") && docs.len() == 1 {
+            if request.sizes.len() != 2 {
+                return Err("Expected PDF and field data".into());
+            }
+            let data = ig_annotation_writer::exchange::import(
+                docs.pop().unwrap(),
+                bytes,
+                request.op.trim_start_matches("import-"),
+            )?;
+            return Ok(std::io::stdout().lock().write_all(&data)?);
+        }
         docs.push(load(&bytes)?)
     }
     let out = transform(&request, docs)?;

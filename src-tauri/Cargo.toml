@@ -12,6 +12,7 @@ members = ["annotation-writer"]
 resolver = "2"
 
 [dependencies]
+regex = { version = "=1.13.2", default-features = false, features = ["std", "unicode-perl", "unicode-case"] }
 ig-annotation-writer = { path = "annotation-writer" }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }

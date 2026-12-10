@@ -1,10 +1,16 @@
 //! G2 candidate writer. Not invoked by the desktop application.
 pub mod accessibility;
+pub mod content;
+pub mod decorations;
+pub mod exchange;
 pub mod font;
 pub mod forms;
+pub mod inspect;
 pub mod marks;
+pub mod navigation;
 pub mod ocr;
 pub mod pages;
+pub mod review_edit;
 pub mod rgb_pdf;
 pub mod security;
 use lopdf::{Dictionary, Document, IncrementalDocument, Object};

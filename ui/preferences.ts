@@ -1,6 +1,9 @@
-export const commands=['import','png','text','archive','compare','batch'] as const;
+export const commands=['import','png','text','archive','compare','batch','compareText','verify','regex','folder','comments'] as const;
 export type Action=typeof commands[number];
-export const names:Record<Action,string>={import:'Import PNG as PDF',png:'Export Page as PNG',text:'Export Text',archive:'Export PDF/A Candidate',compare:'Compare PDFs',batch:'Batch Compress'};
+export const names:Record<Action,string>={import:'Import PNG as PDF',png:'Export Page as PNG',text:'Export Text',archive:'Export PDF/A Candidate',compare:'Compare PDFs',batch:'Batch Compress',compareText:'Compare Native Text',verify:'Verify Redaction',regex:'Regex Search',folder:'Search Folder',comments:'Export Comments JSON'};
+export function paletteActions(query:string,label:(a:Action)=>string):Action[]{
+ const q=query.trim().toLocaleLowerCase();return commands.filter(a=>label(a).toLocaleLowerCase().includes(q))
+}
 export type Lang='mixed'|'id'|'en';
 export type Profile={version:1,lang:Lang,theme:'light'|'dark',pins:Action[],keys:Partial<Record<Action,string>>};
 export const defaults:Profile={version:1,lang:'mixed',theme:'light',pins:[],keys:{}};

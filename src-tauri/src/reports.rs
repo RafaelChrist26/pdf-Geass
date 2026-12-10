@@ -1,8 +1,5 @@
 use super::{with_session, Result, Session, Store};
-use std::{
-    io::{Read, Write},
-    process::{Command, Stdio},
-};
+use std::io::Read;
 use tauri::Manager;
 #[tauri::command]
 pub async fn offline_notices(app: tauri::AppHandle) -> Result<String> {
@@ -23,32 +20,8 @@ pub async fn offline_notices(app: tauri::AppHandle) -> Result<String> {
     Ok(s)
 }
 pub(super) fn access(s: &Session) -> Result<serde_json::Value> {
-    let mut cmd = Command::new(
-        s.runtime
-            .join(format!("ig-pages{}", std::env::consts::EXE_SUFFIX)),
-    );
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x08000000);
-    }
-    let mut child = cmd
-        .arg("--accessibility")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|_| "Worker missing")?;
-    let sent = child
-        .stdin
-        .take()
-        .ok_or("Worker unavailable")?
-        .write_all(&s.source);
-    let o = child.wait_with_output().map_err(|_| "Worker failed")?;
-    if !o.status.success() || sent.is_err() {
-        return Err("Incomplete accessibility check".into());
-    }
-    serde_json::from_slice(&o.stdout).map_err(|_| "Invalid report".into())
+    serde_json::from_slice(&super::review::worker_report(s, "--accessibility")?)
+        .map_err(|_| "Invalid report".into())
 }
 #[tauri::command]
 pub async fn pdf_accessibility(
