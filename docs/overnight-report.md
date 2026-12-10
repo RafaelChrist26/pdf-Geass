@@ -12,4 +12,6 @@ Basis: M5 diterima (`567ed21`). Status **belum diuji** bukan lulus. Tidak ada ri
 
 [PR M6 #2](https://github.com/RafaelChrist26/pdf-Geass/pull/2) digabung `8c5e786` sesudah head `fece6f0` hijau: [kedua desktop](https://github.com/RafaelChrist26/pdf-Geass/actions/runs/48441111524), [kedua writer](https://github.com/RafaelChrist26/pdf-Geass/actions/runs/48441111350). Cakupan WCAG tetap parsial. Percobaan CI pertama: writer Ubuntu gagal pada unduhan validator PDFBox (Maven HTTP 429), bukan hasil validasi PDF. Fallback mirror dengan SHA-256 yang sama; Preflight tetap wajib.
 
+Diagnostik aksesibilitas native CachyOS/AT-SPI gagal mengumpulkan bukti setelah **3 percobaan**; dihentikan, tidak diulang. [Rincian dan batas WCAG/PDF-UA](accessibility-scope.md).
+
 Gerbang 1.0: uji lintas OS per fitur, aksesibilitas manual, pemeriksaan hukum/notice, inventaris artefak sebenarnya dan keputusan distribusi. Belum ada estimasi kalender yang terukur.
