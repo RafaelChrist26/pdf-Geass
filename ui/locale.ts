@@ -20,7 +20,7 @@ const english:Record<string,string>={
  'Pemeriksaan struktur dasar, bukan pengesahan PDF/UA atau jaminan urutan baca.':'Basic structure check, not PDF/UA validation or proof of reading order.',
  'Pilih hingga 16 PDF, lalu folder tujuan. Sumber dan tujuan yang sudah ada tidak ditimpa. Tidak ada file yang diproses otomatis.':'Choose up to 16 PDFs, then an output folder. Sources and existing outputs are not overwritten. Files never run automatically.',
  'Bukan redaksi. Isi dokumen dan lampiran tetap ada.':'Not redaction. Document content and attachments remain.',
- 'Belum tersedia.':'Not available yet.','Daftar belum ada; ubah lewat Organize.':'No list yet; edit through Organize.','Kembali ke mode jelajah.':'Back to browse mode.',
+ 'Belum tersedia.':'Not available yet.','Daftar belum ada; ubah lewat Organize.':'No list yet; edit through Organize.','Menandai area saja; ekspor memerlukan konfirmasi di panel kanan.':'Only marks areas; exporting needs confirmation in the right pane.','Kembali ke mode jelajah.':'Back to browse mode.',
  'Pilih PDF satu halaman dengan satu gambar RGB/gray sederhana.':'Choose a single-page PDF containing one simple RGB/gray image.',
  'Hanya blok teks sederhana. Kotak teks adalah anotasi terpisah; bukan pengganti atau redaksi.':'Simple text blocks only. A text box adds an annotation; it does not replace or redact existing text.',
  'Kiri, atas, kanan, bawah dalam persen halaman tampak':'Left, top, right, bottom in percent of visible page',

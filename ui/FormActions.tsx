@@ -1,9 +1,10 @@
 import {useStrings} from './locale';
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 export function FormActions({id,page,disabled,work,notice,error}:{id:number;page:number;disabled:boolean;work:(b:boolean)=>void;notice:(s:string)=>void;error:(s:string)=>void}){
   const {t,h}=useStrings();
  const [op,O]=useState('create'),[kind,K]=useState('text'),[name,N]=useState(''),[value,V]=useState(''),[choices,C]=useState(''),[rect,R]=useState('20,20,160,45');
+ useEffect(()=>{const on=(e:Event)=>O((e as CustomEvent<string>).detail);window.addEventListener('ig-formop',on);return ()=>window.removeEventListener('ig-formop',on)},[]);
  async function save(){
    const box=op==='create'?rect.split(',').map(Number):null;
    if(box&&(box.length!==4||box.some(v=>!Number.isFinite(v)))){error('Rect memerlukan empat angka dalam poin PDF.');return}

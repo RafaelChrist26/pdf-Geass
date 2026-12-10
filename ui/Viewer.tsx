@@ -19,7 +19,7 @@ import {PrivacyPanel,type Mask} from './PrivacyPanel';
 import {Preferences} from './PreferencesDialog';
 import {Ribbon,Group} from './Ribbon';
 import {Icon,type IconName} from './icons';
-import {matchCommand,emit,pageOp,useCommands,shortcutOf,type Cmd} from './commands';
+import {matchCommand,emit,pageOp,formOp,useCommands,shortcutOf,type Cmd} from './commands';
 const toolIcon:Record<string,IconName>={Highlight:'highlight',Underline:'underline',StrikeOut:'strike',Text:'note',FreeText:'textbox',Line:'line',Square:'square',Circle:'circle',Polygon:'polygon',Ink:'pencil',Browse:'hand'};
 const toolLabel=(k:string)=>k==='Text'?'Sticky note':k==='FreeText'?'Text box':k==='Ink'?'Pencil':k;
 type Doc = {id:number; pages:number; name:string; ocr:boolean};
@@ -58,10 +58,10 @@ function Viewer({profile,change}:{profile:Profile;change:(p:Profile)=>void}) {
     if((dirty(hist)||masks.length>0)&&!window.confirm(h('Buang perubahan anotasi yang belum disimpan?')))return;
     clearTiles();setDoc(null);P(0);H(null);M([]);history(initial());N('');setError('');content('');T('Browse')
   }
-  function reveal(section:string){setRight(true);requestAnimationFrame(()=>{const el=document.querySelector<HTMLElement>('[data-section='+section+']');el?.scrollIntoView({block:'nearest'});el?.querySelector<HTMLElement>('select,input,button,textarea')?.focus()})}
+  function reveal(section:string,field?:string){setRight(true);requestAnimationFrame(()=>{const el=document.querySelector<HTMLElement>('[data-section='+section+']');el?.scrollIntoView({block:'nearest'});(field?el?.querySelector<HTMLElement>('[data-field='+field+']'):el?.querySelector<HTMLElement>('select,input,button,textarea'))?.focus()})}
   const idle=busy||!doc,locked=busy||!!masks.length;
-  const big=(icon:IconName,label:string,run:()=>void,o:{cmd?:Cmd;off?:boolean;tip?:string;op?:string}={})=>
-    <button className="big" data-pageop={o.op} disabled={o.off} title={o.tip?h(o.tip):o.cmd&&shortcutOf(o.cmd)||undefined} aria-keyshortcuts={o.cmd?shortcutOf(o.cmd).replace(/\+/g,'+'):undefined} onClick={run}><Icon n={icon}/><span>{t(label)}</span></button>;
+  const big=(icon:IconName,label:string,run:()=>void,o:{cmd?:Cmd;off?:boolean;tip?:string;op?:string;form?:string;protect?:string}={})=>
+    <button className="big" data-pageop={o.op} data-formop={o.form} data-protect={o.protect} disabled={o.off} title={o.tip?h(o.tip):o.cmd&&shortcutOf(o.cmd)||undefined} aria-keyshortcuts={o.cmd?shortcutOf(o.cmd).replace(/\+/g,'+'):undefined} onClick={run}><Icon n={icon}/><span>{t(label)}</span></button>;
   const later=(icon:IconName,label:string)=>big(icon,label,()=>{},{off:true,tip:'Belum tersedia.'});
   async function open(password?:string) {
     if((dirty(hist)||masks.length>0)&&!window.confirm(h('Buang perubahan anotasi yang belum disimpan?')))return;
@@ -84,8 +84,8 @@ function Viewer({profile,change}:{profile:Profile;change:(p:Profile)=>void}) {
     comment:<><Group name="Markup">{tools.filter(k=>k!=='Browse').map(k=><button key={k} className="big" data-tool={k} aria-pressed={tool===k} disabled={idle||locked} onClick={()=>T(k)}><Icon n={toolIcon[k]}/><span>{t(toolLabel(k))}</span></button>)}</Group>
       <Group name="Tool list"><label className="field">{t('Tool')} <select aria-label={t('Annotation tool')} disabled={idle||locked} value={tool} onChange={e=>T(e.target.value as Tool)}>{tools.map(k=><option value={k} key={k}>{t(toolLabel(k))}</option>)}</select></label></Group>
       <Group name="Review">{big('comment','Comments',()=>emit('comments'),{cmd:'comments',off:idle})}</Group></>,
-    protect:<Group name="Privacy">{big('shield','Privacy & OCR',()=>reveal('privacy'),{off:idle})}</Group>,
-    form:<Group name="Forms">{big('form','Forms',()=>reveal('forms'),{off:idle})}</Group>,
+    protect:<Group name="Privacy">{big('shield','Mark redaction',()=>reveal('privacy','mask'),{off:idle,protect:'mask',tip:'Menandai area saja; ekspor memerlukan konfirmasi di panel kanan.'})}{big('key','Encrypt Copy',()=>reveal('privacy','password'),{off:idle,protect:'password'})}{big('check','Remove PDF Metadata',()=>reveal('privacy','metadata'),{off:idle,protect:'metadata'})}{big('shield','Privacy & OCR',()=>reveal('privacy'),{off:idle})}</Group>,
+    form:<Group name="Forms">{([['create','form','Create'],['fill','edit','Fill'],['flatten','stack','Flatten all fields']] as [string,IconName,string][]).map(([op,icon,label])=>big(icon,label,()=>{formOp(op);reveal('forms')},{off:idle||locked||hist.current.length>0,form:op}))}</Group>,
     organize:<><Group name="Pages">{([['extract','pages'],['delete','close'],['reorder','convert'],['rotate','redo'],['crop','fitPage'],['merge','stack'],['split','layers']] as [string,IconName][]).map(([op,icon])=>big(icon,op[0].toUpperCase()+op.slice(1),()=>{pageOp(op);reveal('pages')},{off:idle||locked||hist.current.length>0,op}))}</Group>
       <Group name="Navigation">{([['bookmark-add','bookmark','Add bookmark'],['bookmark-edit','edit','Edit bookmark'],['bookmark-delete','close','Delete bookmark'],['page-label','info','Page label'],['layer-on','layers','Layer on'],['layer-off','layers','Layer off']] as [string,IconName,string][]).map(([op,icon,label])=>big(icon,label,()=>{pageOp(op);reveal('pages')},{off:idle||locked||hist.current.length>0,op}))}</Group><Group name="Content">{big('edit','Content and form data',()=>reveal('content'),{off:idle})}</Group></>,
     convert:<UtilityBar profile={profile} id={doc?.id} page={page} disabled={busy||hist.current.length>0||!!masks.length} work={setBusy} notice={N} error={setError}/>
