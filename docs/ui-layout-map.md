@@ -1,6 +1,6 @@
 # UI layout map
 
-Immergreen PDF follows the usual arrangement of a classic desktop PDF editor so people coming from one can work without relearning. Only the **arrangement and behaviour** are shared. Icons, colours, fonts, and every label are original; no product screenshots, assets, or manual text are included.
+pdf-Geass follows the usual arrangement of a classic desktop PDF editor so people coming from one can work without relearning. Only the **arrangement and behaviour** are shared. Icons, colours, fonts, and every label are original; no product screenshots, assets, or manual text are included.
 
 Sources (public manual, read in December 2026):
 - Interface overview: <https://help.pdf-xchange.com/pdfxe10/explore-the-user-interface_ed.html>

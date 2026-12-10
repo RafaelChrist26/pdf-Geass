@@ -83,13 +83,13 @@ fn command(args: &[String], input: impl Read) -> (i32, Value) {
     let usage = || {
         (
             2,
-            json!({"ok":false,"error":"Usage: immergreen-pdf <merge|split|compress|ocr|redact|stamp|batch> --json < request.json"}),
+            json!({"ok":false,"error":"Usage: pdf-geass <merge|split|compress|ocr|redact|stamp|batch> --json < request.json"}),
         )
     };
     if args == ["--help"] {
         return (
             0,
-            json!({"ok":true,"usage":"immergreen-pdf <command> --json; JSON stdin/stdout, see docs/cli.md","commands":["merge","split","compress","ocr","redact","stamp","batch"],"exit":{"success":0,"failure":1,"usage":2}}),
+            json!({"ok":true,"usage":"pdf-geass <command> --json; JSON stdin/stdout, see docs/cli.md","commands":["merge","split","compress","ocr","redact","stamp","batch"],"exit":{"success":0,"failure":1,"usage":2}}),
         );
     }
     let [op, flag] = args else { return usage() };

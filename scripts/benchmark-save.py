@@ -2,7 +2,7 @@
 import hashlib,json,os,platform,subprocess,sys,time
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-binary=root/'src-tauri/target/release/immergreen-pdf'
+binary=root/'src-tauri/target/release/pdf-geass'
 result=dict(kind='local' if not os.environ.get('GITHUB_ACTIONS') else 'github-actions',machine=platform.machine(),os=platform.freedesktop_os_release()['PRETTY_NAME'],
     cpu=next(s.split(':',1)[1].strip() for s in Path('/proc/cpuinfo').read_text().splitlines() if s.startswith('model name')),kernel=platform.release(),
     memory=Path('/proc/meminfo').read_text().splitlines()[0],commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),

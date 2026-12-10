@@ -24,7 +24,7 @@ python3 scripts/package-audit.py src-tauri/runtime "$IG_RUNTIME" "$tmp"
 if [[ ${GITHUB_ACTIONS:-} == true ]]; then
   python3 scripts/audit-installed-deb.py "$deb" "$tmp"
 else
-  IG_DESKTOP_BINARY="$tmp/usr/bin/immergreen-pdf" python3 -m unittest discover -s tests/m8 -v
+  IG_DESKTOP_BINARY="$tmp/usr/bin/pdf-geass" python3 -m unittest discover -s tests/m8 -v
 fi
 python3 -m unittest discover -s tests -v
 python3 tests/fixture.py '.cache/m1 fixture.pdf'

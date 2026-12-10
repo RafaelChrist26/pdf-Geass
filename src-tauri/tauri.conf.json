@@ -1,5 +1,5 @@
 {
-  "productName": "Immergreen PDF",
+  "productName": "pdf-Geass",
   "version": "0.1.0",
   "identifier": "org.immergreen.pdf",
   "build": {
@@ -9,7 +9,7 @@
   "app": {
     "windows": [
       {
-        "title": "Immergreen PDF",
+        "title": "pdf-Geass",
         "width": 1080,
         "height": 760,
         "additionalBrowserArgs": "--disable-background-networking"

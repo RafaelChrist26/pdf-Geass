@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
     env=dict(os.environ,XDG_DATA_HOME=tmp+'/data',XDG_CACHE_HOME=tmp+'/cache',XDG_CONFIG_HOME=tmp+'/config')
     app=subprocess.Popen([Path(sys.argv[1]).resolve()],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
-        def window():return subprocess.run(['xdotool','search','--onlyvisible','--name','^Immergreen PDF$'],capture_output=True,text=True).stdout.strip().splitlines()
+        def window():return subprocess.run(['xdotool','search','--onlyvisible','--name','^pdf-Geass$'],capture_output=True,text=True).stdout.strip().splitlines()
         wid=until(window,'No GUI window')[0];subprocess.run(['xdotool','windowfocus',wid],check=True)
         def root():
             d=Atspi.get_desktop(0)

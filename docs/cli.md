@@ -1,10 +1,10 @@
 # Headless CLI / CLI tanpa antarmuka
 
-A source build produces one executable: `immergreen-pdf` with no arguments opens the GUI. `immergreen-pdf COMMAND --json` reads **one JSON object from stdin** (maximum 128 KiB) and returns one JSON object on stdout. No passwords, telemetry, file uploads or automatic overwrites. Use **local synthetic fixtures** for evaluation. Worker isolation is not a certified OS sandbox.
+A source build produces one executable: `pdf-geass` with no arguments opens the GUI. `pdf-geass COMMAND --json` reads **one JSON object from stdin** (maximum 128 KiB) and returns one JSON object on stdout. No passwords, telemetry, file uploads or automatic overwrites. Use **local synthetic fixtures** for evaluation. Worker isolation is not a certified OS sandbox.
 
 ```sh
-immergreen-pdf --help
-printf '%s\n' '{"inputs":["one.pdf","two.pdf"],"output":"combined.pdf"}' | immergreen-pdf merge --json
+pdf-geass --help
+printf '%s\n' '{"inputs":["one.pdf","two.pdf"],"output":"combined.pdf"}' | pdf-geass merge --json
 ```
 
 | Command | JSON in addition to `inputs` and `output` |

@@ -4,7 +4,7 @@
 
 ## Gerbang sebelum implementasi
 
-- [ ] **G0 — CI M1 nyata.** Dengan akun GitHub yang diotorisasi, buat repo `immergreen-pdf` **privat** pada owner yang ditentukan pengguna. Verifikasi owner dan `visibility=PRIVATE` sebelum mengunggah. Push hanya ref `m1-viewer`, tanpa force, tag, branch lain, direktori kerja atau kredensial. Jika repo tujuan sudah ada, jangan menimpanya; konfirmasi tujuan dahulu.
+- [ ] **G0 — CI M1 nyata.** Dengan akun GitHub yang diotorisasi, buat repo `pdf-geass` **privat** pada owner yang ditentukan pengguna. Verifikasi owner dan `visibility=PRIVATE` sebelum mengunggah. Push hanya ref `m1-viewer`, tanpa force, tag, branch lain, direktori kerja atau kredensial. Jika repo tujuan sudah ada, jangan menimpanya; konfirmasi tujuan dahulu.
 - [ ] Catat URL run `desktop-m1`, SHA lengkap yang benar-benar diuji, status job `ubuntu-24.04` dan `windows-2022` **masing-masing**, serta nama/hash artefak. Run dilewati, dibatalkan atau hanya build lokal bukan bukti. Jika merah, laporkan langkah/log gagal, perbaiki pada commit M1 tersendiri, ulang kedua job, dan laporkan SHA baru. Status Ubuntu/Windows di matriks tetap **belum terverifikasi** sebelum hijau. Run Windows saat ini menguji bundel NSIS dan worker hasil instalasi, bukan seluruh GUI Windows.
 - [x] **G1 — persetujuan rencana ini.** G0 dan G1 adalah syarat memulai kode. Terapkan test gagal → implementasi → test lulus → commit kecil per perilaku. Tidak ada redaksi, flatten, edit konten, page ops atau M3.
 

@@ -8,7 +8,7 @@ for i in range(10):
         s=subprocess.check_output([sys.executable,root/'scripts/desktop.py','--'+op,'--save-trial'],text=True)
         row=json.loads(next(line.split(' ',1)[1] for line in s.splitlines() if line.startswith(('OCR_TRIAL ','REDACT_TRIAL '))))
         rows.append(dict(op=op,trial=i+1,**row))
-exe=Path(os.getenv('IG_DESKTOP_BINARY',root/'src-tauri/target/release/immergreen-pdf'))
+exe=Path(os.getenv('IG_DESKTOP_BINARY',root/'src-tauri/target/release/pdf-geass'))
 doc=dict(os=platform.freedesktop_os_release()['PRETTY_NAME'],arch=platform.machine(),kernel=platform.release(),
     cpu=next(l.split(':',1)[1].strip() for l in Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name')),
     binary_sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),method='Click to published destination; process-tree PSS periodically sampled from open through exit, not exact high-water mark.',rows=rows)
