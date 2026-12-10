@@ -76,6 +76,9 @@ with tempfile.TemporaryDirectory() as d:
         if platform.system()!='Linux':raise RuntimeError('Idle tracer requires Linux')
         args=['strace','-ff','-qq','-ttt','-e','trace=connect,sendto,sendmsg,sendmmsg','-o',str(Path(d)/'trace'),*args]
     p=subprocess.Popen(args,env=env,cwd=d)
+    sampler=None
+    if util=='idle-win':
+        sampler=subprocess.Popen(['pwsh','-NoProfile','-NonInteractive','-File',str(ROOT/'scripts/idle-windows.ps1'),str(p.pid)],stdout=subprocess.PIPE)
     samples=[];start=time.monotonic()
     try:
         while p.poll() is None and not report.exists():
@@ -86,6 +89,11 @@ with tempfile.TemporaryDirectory() as d:
         result=json.loads(report.read_text(encoding='utf-8'))
         if 'error' in result:raise RuntimeError(result['error'])
         if fixture.read_bytes()!=data:raise RuntimeError('source modified')
+        if util=='idle-win':
+            raw=sampler.communicate(timeout=30)[0];assert sampler.returncode==0
+            samples=[s for s in json.loads(raw) if result['start']<=s['time'] and s['end']<=result['stop'] and s['processes']>1]
+            evidence={'samples':len(samples),'window_ms':result['stop']-result['start'],'max_nonlocal_peers':max((s['nonlocal'] for s in samples),default=None)}
+            print('M8_IDLE_WINDOWS '+json.dumps(evidence));assert len(samples)>=2 and evidence['max_nonlocal_peers']==0;sys.exit(0)
         if util=='idle':
             from idle_trace import audit
             evidence=audit(list(Path(d).glob('trace.*')),result['start'],result['stop'])

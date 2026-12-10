@@ -39,7 +39,7 @@
      }
      await report({profile:window.IG_UTILITY,ratio});return
    }
-   if(window.IG_UTILITY==='idle'){
+   if(window.IG_UTILITY==='idle'||window.IG_UTILITY==='idle-win'){
      const start=Date.now();await sleep(10000);
      assert(q('header button')&&!q('canvas'),'idle with no document');await report({start,stop:Date.now()});return
    }

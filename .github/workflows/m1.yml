@@ -84,7 +84,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python -m unittest discover -s tests/m4 -v
           if ($LASTEXITCODE) { exit 1 }
-          foreach ($u in 'offline','import','png','text','archive','compare-same','compare-changed','batch','prefs') {
+          foreach ($u in 'offline','idle-win','import','png','text','archive','compare-same','compare-changed','batch','prefs') {
             python scripts/desktop.py "--utility=$u"
             if ($LASTEXITCODE) { exit 1 }
           }
