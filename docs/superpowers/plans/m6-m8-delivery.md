@@ -1,0 +1,8 @@
+# M6–M8: gerbang per perilaku
+
+Basis: commit merge M5. Satu branch/PR per milestone. PR/dispatch ke main untuk kedua OS; batalkan run lama. Artefak paket tetap di runner. Laporan berkelanjutan: [overnight-report](../overnight-report.md).
+
+* M6: inspeksi salinan yang sudah dibuka ulang, struktur sisa + ekstraksi karakter per halaman, pola heuristik hanya pratinjau. Tes positif/negatif dan file tak didukung; jangan simpulkan aman dari nihil hit. Ctrl+K pakai registry lokal yang sama dengan pintasan. Bandingkan teks terpisah dari piksel. Regex dibatasi (tanpa eval), folder via picker. Tes navigasi/komentar via copy baru dua reader. Benchmark >1000 halaman sintetis; bedakan worker dari GUI. Uji profil Windows dengan dua proses. Audit WCAG per kriteria, jangan memberi sertifikat dari uji kontras satu kontrol.
+* M7: batasi ke objek pendukung yang bisa diverifikasi dan tolak sisanya; tidak menutupi teks lama sebagai pengganti edit. Uji sebelum/sesudah di dua reader. Untuk formula hanya bahasa ekspresi terbatas, tanpa evaluasi JS host. Salinan baru; tes pembatalan dan tujuan yang sudah ada.
+* M8: adaptor CLI memakai engine yang sama, JSON dengan exit code stabil, batch tidak menimpa. Audit aksesibilitas bukan sertifikasi PDF/UA. Paket runner-local saja: artifact Actions dari repo publik bukan penyimpanan privat. Tes offline harus mengobservasi percobaan koneksi, bukan sekadar sukses dalam mode offline.
+* Investigasi terpisah: satu percobaan per isu; jangan memperluas izin lisensi atau mengaktifkan jalur yang gagal bukti. Tidak ada tag/rilis/upload installer. CI, paket dan laporan hanya memakai fixture sintetis.
