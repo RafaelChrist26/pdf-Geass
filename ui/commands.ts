@@ -42,6 +42,7 @@ export function label(c:Chord){
 export const shortcutOf=(cmd:Cmd)=>{const k=keymap.find(k=>k.cmd===cmd);return k?label(k.chords[0]):''};
 // Preselects an operation in the Pages section; the ribbon and the section then call the same code.
 export const pageOp=(op:string)=>window.dispatchEvent(new CustomEvent<string>('ig-pageop',{detail:op}));
+export const formOp=(op:string)=>window.dispatchEvent(new CustomEvent<string>('ig-formop',{detail:op}));
 export const emit=(cmd:Cmd)=>window.dispatchEvent(new CustomEvent<Cmd>('ig-cmd',{detail:cmd}));
 export function useCommands(handlers:Partial<Record<Cmd,()=>void>>){
  const ref=useRef(handlers);ref.current=handlers;

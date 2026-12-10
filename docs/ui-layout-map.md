@@ -30,8 +30,8 @@ The manual's interface page names the regions but not the groups inside each tab
 | Home | Tools (Hand tool). Panes (Thumbnails, Properties, Comments) |
 | View | Zoom (in, out, actual size, fit width, fit page). Navigate (first, previous, next, last). Find |
 | Comment | Markup (one button per annotation tool, same state as the tool list). Tool list. Review (Comments) |
-| Protect | Privacy (jumps to privacy and OCR in the right pane) |
-| Form | Forms (jumps to the forms section) |
+| Protect | Privacy: Mark redaction, Encrypt Copy and Remove PDF Metadata open the privacy section and focus that control; they never run anything. Redaction export keeps its own confirmation dialog in the right pane |
+| Form | Forms: Create, Fill, Flatten all fields preselect the operation in the forms section; saving stays in that section |
 | Organize | Pages (extract, delete, reorder, rotate, crop, merge, split). Navigation (add/edit/delete bookmark, page label, layer on/off). Content (content and form data). Each button preselects that operation in the right pane's Pages section; nothing runs until the form there is submitted |
 | Convert | Utilities list with Run, pinned utilities, command palette |
 

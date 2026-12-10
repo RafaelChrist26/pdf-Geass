@@ -211,12 +211,16 @@
    if(window.IG_REDACT){
      page(2);await ready(2);
      await deadline(()=>q('[aria-label="Mark redaction"]'),'redaction controls');
+     // The ribbon only reveals and focuses the mask field; it never exports or marks by itself.
+     q('[data-protect=mask]').click();await deadline(()=>document.activeElement===q('[data-field=mask]'),'ribbon focuses mask field');assert(!q('.paper [data-redaction]'),'ribbon must not mark');
      q('[aria-label="Mark redaction"]').click();await deadline(()=>q('.paper [data-redaction]'),'visible mask');
      q('[aria-label="Export Redacted Copy"]').click();await deadline(()=>q('dialog[open]'),'explicit confirmation');
      const t=performance.now();q('dialog[open] [aria-label="Confirm Redaction"]').click();await deadline(()=>q('footer').textContent.includes('Salinan redaksi tersimpan'),'redaction publication');result.ms=performance.now()-t;
    }
    if(window.IG_FORMS){
      await deadline(()=>q('[aria-label="Form operation"]'),'form operation');
+     q('[data-formop=flatten]').click();await frame();assert(q('[aria-label="Form operation"]').value==='flatten','ribbon preselects flatten');
+     q('[data-formop=create]').click();await frame();assert(q('[aria-label="Form operation"]').value==='create','ribbon preselects create');
      for(const [label,value] of [['Field name','Owner'],['Field value','Halo é']]){
        const el=q('[aria-label="'+label+'"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));await frame()
      }
