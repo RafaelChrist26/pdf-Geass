@@ -21,7 +21,7 @@ test -x "$worker"
 python3 scripts/ocr_audit.py "$(dirname "$worker")/ocr" .cache/ocr/audited.json
 export IG_RUNTIME="$(dirname "$worker")"
 python3 scripts/package-audit.py src-tauri/runtime "$IG_RUNTIME" "$tmp"
-if [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
   python3 scripts/audit-installed-deb.py "$deb" "$tmp"
 else
   IG_DESKTOP_BINARY="$tmp/usr/bin/immergreen-pdf" python3 -m unittest discover -s tests/m8 -v

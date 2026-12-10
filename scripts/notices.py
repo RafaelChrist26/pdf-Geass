@@ -1,5 +1,5 @@
 """Inventory the locked Rust graph and shipped JS, preserving upstream notices."""
-import hashlib,json,sys
+import hashlib,json,sys,tomllib
 from pathlib import Path
 import shutil
 import subprocess
@@ -30,6 +30,17 @@ for name in ['react','react-dom','scheduler','@tauri-apps/api']:
     path=root/'node_modules'/name
     p=json.loads((path/'package.json').read_text())
     record('npm',name,p['version'],p['license'],'https://www.npmjs.com/package/'+name,path)
+locked={(c['name'],c['version']):c for c in tomllib.loads((root/'src-tauri/Cargo.lock').read_text())['package']}
+npm=json.loads((root/'package-lock.json').read_text())['packages']
+for r in rows:
+    kind,name=r['component'].split('/',1)
+    if kind=='rust':
+        c=locked[(name,r['version'])]
+        if c.get('source')=='registry+https://github.com/rust-lang/crates.io-index':
+            r.update(source_archive=f"https://static.crates.io/crates/{name}/{name}-{r['version']}.crate",archive_sha256=c['checksum'])
+    else:
+        c=npm['node_modules/'+name]
+        r.update(source_archive=c['resolved'],integrity=c['integrity'])
 (out/'inventory.json').write_text(json.dumps(rows,indent=2)+'\n')
 # Preserve actual upstream text; an inventory identifier is not a license grant.
 special=out/'product';special.mkdir(exist_ok=True)
@@ -50,5 +61,6 @@ nodes={tuple(s.split()[:2]) for s in graph.splitlines() if len(s.split())>=2}
 runtime_rows=[r for r in rows if r['component'].startswith('npm/') or (r['component'].removeprefix('rust/'),'v'+r['version']) in nodes]
 missing=[r['component']+'@'+r['version'] for r in runtime_rows if not r['notices']]
 (out/'graph.json').write_text(json.dumps(dict(target=host,normal_candidates=runtime_rows,missing_root_notices=missing),indent=2)+'\n',encoding='utf-8')
+print('NORMAL_GRAPH',json.dumps(dict(target=host,candidates=len(runtime_rows),unlocated=[r['component'] for r in runtime_rows if not r.get('source_archive')],declared_mpl=[r['component']+'@'+r['version'] for r in runtime_rows if 'MPL' in (r['license'] or '')])))
 print('NOTICE_GAPS (review, not clearance):',json.dumps(missing))
 print(f'Collected {len(rows)} inventory entries for {host} (includes build dependencies)')
