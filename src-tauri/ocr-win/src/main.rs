@@ -141,6 +141,7 @@ mod win {
         let (kx, ky) = (w as f64 / sw as f64, h as f64 / sh as f64);
         let mut words = vec![];
         for line in result.Lines().map_err(|e| e.to_string())? {
+            let first = words.len();
             for word in line.Words().map_err(|e| e.to_string())? {
                 let text: String = word
                     .Text()
@@ -162,6 +163,18 @@ mod win {
                     x1: clamp(((r.X + r.Width) as f64 * kx).ceil(), w),
                     y1: clamp(((r.Y + r.Height) as f64 * ky).ceil(), h),
                 });
+            }
+            // The engine boxes each word tightly, so heights differ ("green" vs "library"). A text layer
+            // built from them gets a different baseline per word and readers split the line.
+            // Give every word of one engine line the same vertical extent.
+            if let (Some(top), Some(bottom)) = (
+                words[first..].iter().map(|x| x.y0).min(),
+                words[first..].iter().map(|x| x.y1).max(),
+            ) {
+                for x in &mut words[first..] {
+                    x.y0 = top;
+                    x.y1 = bottom;
+                }
             }
         }
         let text = result.Text().map_err(|e| e.to_string())?.to_string();
